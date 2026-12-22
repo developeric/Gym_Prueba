@@ -25,6 +25,7 @@ El código está en https://github.com/developeric/Gym_Prueba. Para retomarlo en
 - [x] Caja: ingresos y egresos con medio de pago y hora, cierre con conteo
 - [x] Reportes del dueño: detalle por mes y semana, asistencia y exportación a Excel
 - [x] "Mi cuota" y "Mi rutina" del socio
+- [x] Ajustes del dueño: descargar todo (Excel y copia de respaldo) y cargar una copia
 - [x] Horario del sábado (13 a 22) y enlaces de WhatsApp e Instagram
 
 ### Responsive

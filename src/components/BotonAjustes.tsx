@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { nombresDeRol, type Rol } from '../features/navegacion/menu'
 import { enlace } from '../features/navegacion/useRuta'
+import SeccionRespaldo from '../features/respaldo/SeccionRespaldo'
 import BotonAnimaciones from './BotonAnimaciones'
 import BotonTema from './BotonTema'
 import Dialogo from './Dialogo'
@@ -47,6 +48,7 @@ function BotonAjustes({ rol }: { rol: Rol }) {
             </label>
             <BotonAnimaciones />
             <BotonTema conTexto />
+            {rol === 'dueno' && <SeccionRespaldo />}
             <button type="button" onClick={cerrar} className={`${boton} self-end`}>
               Listo
             </button>

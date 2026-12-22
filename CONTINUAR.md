@@ -23,8 +23,9 @@ Para arrancar basta con escribir: "lee Estado.md y CONTINUAR.md y sigamos".
 Todo lo cargado desde la app (clientes, cobros, caja, clases, rutinas, asistencia, tema) está en el
 navegador de la PC donde se cargó. En la otra PC la app arranca con los datos de ejemplo.
 
-Para llevar los clientes: en la PC vieja, **Socios y cuotas → Exportar Excel**; en la nueva,
-**Importar Excel**. El resto (caja, clases, rutinas) no se puede importar todavía.
+Para llevarlos: en la PC vieja, con el rol de dueño, **Ajustes → Descargar todo**. Baja un Excel para
+leer y un archivo `gimnasio-respaldo-AAAA-MM-DD.json`. En la nueva, **Ajustes → Cargar copia** con ese
+`.json`. Esos archivos tienen datos de clientes: no subirlos al repositorio.
 
 ## 4. Dónde está cada cosa
 

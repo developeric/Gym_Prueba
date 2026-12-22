@@ -28,5 +28,9 @@ dist-ssr
 .env.*
 !.env.example
 
+# Copias de la app, con datos de clientes
+gimnasio-respaldo-*.json
+gimnasio-todo-*.xlsx
+
 # Scripts temporales de las vistas previas
 .impeccable/build/
