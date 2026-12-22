@@ -2,6 +2,21 @@
 
 Última actualización: 2026-12-22
 
+## Primero: cargar los datos (Claude, hazlo antes que nada)
+
+En una PC donde todavía no se cargaron, antes de cualquier otra tarea:
+
+1. Pedir al usuario el archivo `gimnasio-respaldo-AAAA-MM-DD.json` (lo baja en la otra PC con
+   **Ajustes → Descargar todo**). No está en el repositorio porque tiene datos de clientes.
+2. Instalar y arrancar la app (`npm install`, `npm run dev`).
+3. Cargarlo con el rol de dueño en **Ajustes → Cargar copia** y confirmar. Si Claude controla el
+   navegador, avisar antes que reemplaza los datos de ese equipo.
+4. Verificar que aparezcan los clientes y la caja, y marcar la casilla de abajo sin subirla al repositorio.
+
+- [ ] Datos cargados en esta PC
+
+Si el usuario no tiene el archivo, avisar que la app queda con los datos de ejemplo y seguir.
+
 ## Etapa actual
 
 **Terminadas las etapas 1 (diseño funcional) y 2 (responsive). Sigue la etapa 3: Supabase, Vercel y PWA.**

@@ -15,6 +15,9 @@ La app abre en `http://localhost:5173`. Antes de dar algo por terminado: `npm ru
 
 ## 2. Seguir con Claude Code
 
+Tener a mano el archivo `gimnasio-respaldo-AAAA-MM-DD.json`: lo primero que hace Claude es pedirlo y cargarlo
+(los pasos están al principio de `Estado.md`).
+
 Abrir la terminal dentro de la carpeta y ejecutar `claude`. Lee solo `CLAUDE.md`, `Reglas.md` y `Estado.md`.
 Para arrancar basta con escribir: "lee Estado.md y CONTINUAR.md y sigamos".
 
