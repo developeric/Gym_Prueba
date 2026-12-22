@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
 import PantallaAsistencia from './features/asistencia/PantallaAsistencia'
+import SeccionClases from './features/clases/SeccionClases'
+import MiRutina from './features/rutinas/MiRutina'
 import BarraLateral from './components/BarraLateral'
 import BotonAnimaciones from './components/BotonAnimaciones'
 import BotonContacto from './components/BotonContacto'
@@ -40,6 +42,10 @@ function App() {
             <PantallaSocios />
           ) : seccion.id === 'asistencia' && rol !== 'profesor' ? (
             <PantallaAsistencia />
+          ) : seccion.id === 'clases' ? (
+            <SeccionClases key={rol} rol={rol} />
+          ) : seccion.id === 'rutina' ? (
+            <MiRutina />
           ) : seccion.id !== 'inicio' ? (
             <SeccionPendiente seccion={seccion} />
           ) : rol === 'dueno' ? (

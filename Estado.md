@@ -21,6 +21,7 @@
 - [x] Panel calculado desde la lista de socios; botón + de contacto en todas las pantallas
 - [x] Asistencia: ingreso desde recepción y modo autoservicio, aviso de cuota vencida con cobro, sin límite de tiempo
 - [x] Planes Diario (pase), 3 días y 6 días; alta de cliente con nombre, teléfono y plan (recepción y dueño); registro de pagos
+- [x] Clases sin cupo por día (anotan socio y recepción) y rutinas por cliente con figura 3D simple
 
 ## Pendiente
 
@@ -29,8 +30,9 @@
 - [ ] Definir la meta mensual real (hoy $2.400.000 de ejemplo)
 - [ ] Confirmar el horario (se supuso sábado desde las 12)
 - [ ] Cargar los enlaces reales de WhatsApp, Instagram y ubicación
-- [ ] Asistencia del profesor: quién asistió a cada clase (junto con Clases)
-- [ ] Clases y rutinas (turnos, profesores, rutinas)
+- [ ] Asistencia del profesor: quién asistió a cada clase
+- [ ] Clases: cargar el horario y los profesores reales
+- [ ] Rutinas: imágenes, GIFs o videos de cada ejercicio (más adelante)
 - [ ] Caja y reportes (ingresos, egresos, estadísticas)
 
 ### Mejoras visuales (look más premium y profesional)

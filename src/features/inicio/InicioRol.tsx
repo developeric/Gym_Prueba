@@ -4,6 +4,7 @@ import Indicadores from '../../components/Indicadores'
 import Lista from '../../components/Lista'
 import Panel from '../../components/Panel'
 import { useIngresosDeHoy } from '../asistencia/almacen'
+import { useClasesDeHoy } from '../clases/almacen'
 import type { Rol } from '../navegacion/menu'
 import { useSocios } from '../socios/almacen'
 import AltaCliente from '../socios/AltaCliente'
@@ -11,7 +12,7 @@ import { usePagos } from '../socios/pagos'
 import { inicioDe } from './datos'
 
 function InicioRol({ rol }: { rol: Exclude<Rol, 'dueno'> }) {
-  const inicio = inicioDe(rol, useSocios(), usePagos(), useIngresosDeHoy().length)
+  const inicio = inicioDe(rol, useSocios(), usePagos(), useIngresosDeHoy().length, useClasesDeHoy())
   const [creando, setCreando] = useState(false)
   const [aviso, setAviso] = useState('')
 

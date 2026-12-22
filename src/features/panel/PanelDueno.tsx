@@ -6,12 +6,14 @@ import { useIngresosDeHoy } from '../asistencia/almacen'
 import { useSocios } from '../socios/almacen'
 import { resumen } from '../socios/cuotas'
 import { usePagos } from '../socios/pagos'
-import { clasesDeHoy, filasDeVencimientos } from './datos'
+import { useClasesDeHoy } from '../clases/almacen'
+import { filasDeVencimientos } from './datos'
 import MetaDelMes from './MetaDelMes'
 
 function PanelDueno() {
   const r = resumen(useSocios(), usePagos())
   const deHoy = useIngresosDeHoy()
+  const clasesDeHoy = useClasesDeHoy()
 
   return (
     <div className="entrada flex flex-col gap-5">

@@ -1,7 +1,8 @@
 import type { Indicador } from '../../components/Indicadores'
 import type { Fila } from '../../components/Lista'
 import { pesos } from '../../lib/formato'
-import { clasesDeHoy, filasDeVencimientos } from '../panel/datos'
+import { PROFESOR_DEMO } from '../clases/datos'
+import { filasDeVencimientos } from '../panel/datos'
 import type { Rol } from '../navegacion/menu'
 import { resumen } from '../socios/cuotas'
 import type { Pago } from '../socios/pagos'
@@ -12,8 +13,8 @@ export interface Inicio {
   listas: { titulo: string; filas: Fila[]; vacio: string }[]
 }
 
-// Las clases y la vista del socio son datos de ejemplo.
-export function inicioDe(rol: Exclude<Rol, 'dueno'>, socios: Socio[], pagos: Pago[], ingresos: number): Inicio {
+// Los indicadores del socio son datos de ejemplo.
+export function inicioDe(rol: Exclude<Rol, 'dueno'>, socios: Socio[], pagos: Pago[], ingresos: number, clasesDeHoy: (Fila & { hora: string; nombre: string; profesor: string })[]): Inicio {
   if (rol === 'recepcion') {
     const r = resumen(socios, pagos)
     return {
@@ -29,12 +30,15 @@ export function inicioDe(rol: Exclude<Rol, 'dueno'>, socios: Socio[], pagos: Pag
     }
   }
   if (rol === 'profesor') {
+    const mias = clasesDeHoy.filter((c) => c.profesor === PROFESOR_DEMO)
+    const ahora = new Date().toTimeString().slice(0, 5)
+    const proxima = mias.find((c) => c.hora >= ahora)
     return {
       indicadores: [
-        { nombre: 'Próxima clase', valor: '15:00', detalle: 'Funcional' },
-        { nombre: 'Inscriptos', valor: '14', detalle: 'de 16 lugares' },
+        { nombre: 'Próxima clase', valor: proxima?.hora ?? '—', detalle: proxima?.nombre ?? 'No quedan clases hoy' },
+        { nombre: 'Mis clases de hoy', valor: String(mias.length), detalle: `Ves la app como ${PROFESOR_DEMO} (ejemplo)` },
       ],
-      listas: [{ titulo: 'Mis clases de hoy', filas: clasesDeHoy.slice(0, 1), vacio: 'Hoy no tienes clases.' }],
+      listas: [{ titulo: 'Mis clases de hoy', filas: mias, vacio: 'Hoy no tienes clases.' }],
     }
   }
   return {
