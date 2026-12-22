@@ -5,4 +5,4 @@ npm install
 npm run dev
 ```
 
-Ver `CLAUDE.md`, `Reglas.md` y `Estado.md`.
+Para retomar el proyecto en otra PC, ver `CONTINUAR.md`. El avance está en `Estado.md`.
