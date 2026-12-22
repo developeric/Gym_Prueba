@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tu gimnasio</title>
+    <script>
+      // Aplica el tema antes de pintar (ver src/lib/useTema.ts).
+      let tema = null
+      try {
+        tema = localStorage.getItem('tema')
+      } catch {}
+      if (tema !== 'claro' && tema !== 'oscuro') {
+        tema = matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro'
+      }
+      document.documentElement.dataset.tema = tema
+      // Igual para las animaciones (ver src/lib/animaciones.ts).
+      let animaciones = null
+      try {
+        animaciones = localStorage.getItem('animaciones')
+      } catch {}
+      if (animaciones !== 'si' && animaciones !== 'no') {
+        animaciones = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'no' : 'si'
+      }
+      document.documentElement.dataset.animaciones = animaciones
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

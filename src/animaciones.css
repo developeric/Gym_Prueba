@@ -1,0 +1,86 @@
+/* Cambio de sección, de rol y de modo: desenfoque + fundido. */
+::view-transition-old(root) {
+  animation: salir 0.18s ease-in both;
+}
+::view-transition-new(root) {
+  animation: aparecer 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* La marca roja del menú y la del selector se deslizan hasta su nuevo lugar. */
+::view-transition-group(*) {
+  animation-duration: 0.34s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes salir {
+  to {
+    opacity: 0;
+    filter: blur(10px);
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+  }
+}
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    translate: 0 10px;
+  }
+}
+
+@keyframes llenar {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+/* Bloques y filas que entran en cascada. */
+.entrada > *,
+.entrada-filas > * {
+  animation: subir 0.36s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.entrada > :nth-child(2),
+.entrada-filas > :nth-child(2) {
+  animation-delay: 50ms;
+}
+.entrada > :nth-child(3),
+.entrada-filas > :nth-child(3) {
+  animation-delay: 100ms;
+}
+.entrada > :nth-child(n + 4),
+.entrada-filas > :nth-child(n + 4) {
+  animation-delay: 150ms;
+}
+
+.llenar {
+  animation: llenar 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
+}
+
+button,
+nav a {
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    scale 0.15s;
+}
+button:active,
+nav a:active {
+  scale: 0.96;
+}
+
+:root[data-animaciones='no'] *,
+:root[data-animaciones='no'] *::before,
+:root[data-animaciones='no'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.dialogo[open] {
+  animation: subir 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}

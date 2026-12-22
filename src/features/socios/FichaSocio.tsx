@@ -1,0 +1,61 @@
+import { boton, botonRojo } from '../../components/estilos'
+import { fechaCorta } from '../../lib/fechas'
+import { pesos } from '../../lib/formato'
+import Avatar from './Avatar'
+import { estadoDe, precios, textoVencimiento } from './cuotas'
+import type { Socio } from './tipos'
+
+interface Props {
+  socio: Socio
+  alPagar: () => void
+  alEditar: () => void
+  alCerrar: () => void
+}
+
+function FichaSocio({ socio, alPagar, alEditar, alCerrar }: Props) {
+  const datos = [
+    ['Número', String(socio.numero).padStart(4, '0')],
+    ['Teléfono', socio.telefono || 'Sin teléfono'],
+    ['Plan', `${socio.plan} · ${pesos(precios[socio.plan])}`],
+    ['Vencimiento', fechaCorta(socio.vencimiento)],
+    ['Último pago', socio.ultimoPago ? fechaCorta(socio.ultimoPago) : 'Sin pagos'],
+  ]
+
+  return (
+    <article className="entrada sticky top-4 rounded-2xl bg-superficie p-9">
+      <div className="flex items-start justify-between">
+        <Avatar nombre={socio.nombre} tamano="grande" />
+        <button
+          type="button"
+          onClick={alCerrar}
+          aria-label="Cerrar ficha"
+          className="cursor-pointer rounded-xl border border-linea p-2.5 text-gris hover:text-tinta"
+        >
+          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      <h2 className="mt-4 text-3xl font-extrabold">{socio.nombre}</h2>
+      <p className={estadoDe(socio) === 'Vencida' ? 'font-bold text-alerta' : 'text-gris'}>{textoVencimiento(socio)}</p>
+      <dl className="my-6 divide-y divide-linea">
+        {datos.map(([nombre, valor]) => (
+          <div key={nombre} className="grid grid-cols-[10rem_1fr] py-3">
+            <dt className="text-gris">{nombre}</dt>
+            <dd className="font-medium">{valor}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="flex flex-wrap gap-3">
+        <button type="button" onClick={alPagar} className={botonRojo}>
+          Registrar pago
+        </button>
+        <button type="button" onClick={alEditar} className={boton}>
+          Editar
+        </button>
+      </div>
+    </article>
+  )
+}
+
+export default FichaSocio

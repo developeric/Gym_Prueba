@@ -1,0 +1,167 @@
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import Dialogo from '../../components/Dialogo'
+import { boton, botonRojo } from '../../components/estilos'
+import { conTransicion } from '../../lib/animaciones'
+import { pesos } from '../../lib/formato'
+import { guardarSocios, siguienteNumero, useSocios } from './almacen'
+import { precios, registrarPago } from './cuotas'
+import type { Importacion } from './excel'
+import FichaSocio from './FichaSocio'
+import FormularioSocio from './FormularioSocio'
+import ListaSocios from './ListaSocios'
+import type { Socio } from './tipos'
+
+type Abierto =
+  | { tipo: 'nuevo' }
+  | { tipo: 'editar' }
+  | { tipo: 'pago' }
+  | { tipo: 'importar'; resultado: Importacion }
+  | null
+
+function PantallaSocios() {
+  const socios = useSocios()
+  const archivo = useRef<HTMLInputElement>(null)
+  const [elegido, setElegido] = useState<number | null>(null)
+  const [abierto, setAbierto] = useState<Abierto>(null)
+  const [aviso, setAviso] = useState('')
+  const socio = socios.find((s) => s.numero === elegido)
+  const cerrar = () => setAbierto(null)
+  const cerrarFicha = () => conTransicion(() => setElegido(null))
+  // Un segundo clic sobre el mismo socio cierra su ficha.
+  const elegir = (numero: number) => conTransicion(() => setElegido(numero === elegido ? null : numero))
+
+  useEffect(() => {
+    // Con un diálogo abierto, Esc cierra solo el diálogo.
+    if (elegido === null || abierto !== null) return
+    const alTeclear = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') conTransicion(() => setElegido(null))
+    }
+    window.addEventListener('keydown', alTeclear)
+    return () => window.removeEventListener('keydown', alTeclear)
+  }, [elegido, abierto])
+
+  const guardar = (cambios: Socio[], mensaje: string) => {
+    const guardado = guardarSocios(cambios)
+    setAviso(guardado ? mensaje : `${mensaje} No se pudo guardar en este equipo: se perderá al recargar.`)
+    cerrar()
+  }
+
+  const importar = async (e: ChangeEvent<HTMLInputElement>) => {
+    const elegidoArchivo = e.target.files?.[0]
+    e.target.value = ''
+    if (!elegidoArchivo) return
+    setAviso('')
+    try {
+      // La librería de Excel se carga solo cuando hace falta.
+      const { leerExcel } = await import('./excel')
+      setAbierto({ tipo: 'importar', resultado: await leerExcel(elegidoArchivo, socios) })
+    } catch (error) {
+      const motivo = error instanceof Error && error.message.startsWith('Faltan') ? error.message : 'Comprueba que sea un Excel (.xlsx).'
+      setAviso(`No se pudo leer el archivo. ${motivo}`)
+    }
+  }
+
+  const exportar = async () => {
+    try {
+      const excel = await import('./excel')
+      await excel.exportar(socios)
+      setAviso(`Excel exportado con ${socios.length} socios.`)
+    } catch {
+      setAviso('No se pudo exportar el Excel. Inténtalo de nuevo.')
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <p role="status" className="mr-auto text-sm text-gris">
+          {aviso}
+        </p>
+        <input ref={archivo} type="file" accept=".xlsx" onChange={importar} className="hidden" />
+        <button type="button" onClick={() => archivo.current?.click()} className={boton}>
+          Importar Excel
+        </button>
+        <button type="button" onClick={exportar} className={boton}>
+          Exportar Excel
+        </button>
+        <button type="button" onClick={() => setAbierto({ tipo: 'nuevo' })} className={botonRojo}>
+          Nuevo socio
+        </button>
+      </div>
+
+      <div className={`grid items-start gap-5 ${socio ? 'grid-cols-[minmax(17rem,2fr)_minmax(0,3fr)]' : 'grid-cols-1'}`}>
+        <ListaSocios socios={socios} elegido={socio?.numero ?? null} alElegir={elegir} />
+        {socio && (
+          <FichaSocio
+            key={socio.numero}
+            socio={socio}
+            alPagar={() => setAbierto({ tipo: 'pago' })}
+            alEditar={() => setAbierto({ tipo: 'editar' })}
+            alCerrar={cerrarFicha}
+          />
+        )}
+      </div>
+
+      {(abierto?.tipo === 'nuevo' || abierto?.tipo === 'editar') && (
+        <FormularioSocio
+          socio={abierto.tipo === 'editar' ? (socio ?? null) : null}
+          numero={abierto.tipo === 'editar' && socio ? socio.numero : siguienteNumero(socios)}
+          alCerrar={cerrar}
+          alGuardar={(nuevo) => {
+            setElegido(nuevo.numero)
+            guardar([nuevo], `Se guardó a ${nuevo.nombre}.`)
+          }}
+        />
+      )}
+
+      {abierto?.tipo === 'pago' && socio && (
+        <Dialogo titulo="Registrar pago" alCerrar={cerrar}>
+          <p className="mb-5">
+            {socio.nombre} · plan {socio.plan} · <strong>{pesos(precios[socio.plan])}</strong>
+          </p>
+          <div className="flex justify-end gap-3">
+            <button type="button" onClick={cerrar} className={boton}>
+              Cancelar
+            </button>
+            <button type="button" onClick={() => guardar([registrarPago(socio)], `Pago de ${socio.nombre} registrado.`)} className={botonRojo}>
+              Confirmar pago
+            </button>
+          </div>
+        </Dialogo>
+      )}
+
+      {abierto?.tipo === 'importar' && (
+        <Dialogo titulo="Importar Excel" alCerrar={cerrar}>
+          <p>
+            Socios nuevos: <strong>{abierto.resultado.nuevos}</strong>. Socios que se actualizan: <strong>{abierto.resultado.actualizados}</strong>.
+          </p>
+          {abierto.resultado.errores.length > 0 && (
+            <div className="mt-3 text-sm text-alerta">
+              <p className="font-bold">Filas que no se importarán: {abierto.resultado.errores.length}</p>
+              <ul className="max-h-32 overflow-y-auto">
+                {abierto.resultado.errores.map((error) => (
+                  <li key={error}>{error}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <div className="mt-5 flex justify-end gap-3">
+            <button type="button" onClick={cerrar} className={boton}>
+              Cancelar
+            </button>
+            <button
+              type="button"
+              disabled={abierto.resultado.socios.length === 0}
+              onClick={() => guardar(abierto.resultado.socios, `Importación lista: ${abierto.resultado.socios.length} socios.`)}
+              className={botonRojo}
+            >
+              Importar
+            </button>
+          </div>
+        </Dialogo>
+      )}
+    </div>
+  )
+}
+
+export default PantallaSocios

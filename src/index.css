@@ -1,0 +1,53 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/manrope';
+@import './animaciones.css';
+
+@custom-variant dark (&:where([data-tema='oscuro'], [data-tema='oscuro'] *));
+
+@theme {
+  --font-sans: 'Manrope Variable', system-ui, sans-serif;
+  --color-rojo: #c8102e;
+  --color-rojo-oscuro: #9d0c24;
+  --color-tinta: #1a1b1e;
+  --color-gris: #55585f;
+  --color-linea: #e4e5e8;
+  --color-fondo: #f4f4f5;
+  --color-superficie: #ffffff;
+  --color-menu: #ffffff;
+  --color-degradado: #e4e5e8;
+  --color-alerta: #c8102e;
+}
+
+/* Modo oscuro "Negro profundo": mismos tokens con otros valores. */
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+  --color-rojo: #d51f3a;
+  --color-tinta: #f1f1f3;
+  --color-gris: #9b9da4;
+  --color-linea: #2a2b30;
+  --color-fondo: #08080a;
+  --color-superficie: #151518;
+  --color-menu: #101012;
+  --color-degradado: #08080a;
+  --color-alerta: #ff5c72;
+}
+
+@layer base {
+  body {
+    background: var(--color-fondo);
+    color: var(--color-tinta);
+    font-variant-numeric: tabular-nums;
+  }
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+  ::selection {
+    background: var(--color-rojo);
+    color: white;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-rojo);
+    outline-offset: 2px;
+  }
+}

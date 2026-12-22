@@ -1,0 +1,35 @@
+import Indicadores from '../../components/Indicadores'
+import Lista from '../../components/Lista'
+import Panel from '../../components/Panel'
+import { pesos } from '../../lib/formato'
+import { useSocios } from '../socios/almacen'
+import { resumen } from '../socios/cuotas'
+import { asistencia, clasesDeHoy, filasDeVencimientos } from './datos'
+import MetaDelMes from './MetaDelMes'
+
+function PanelDueno() {
+  const r = resumen(useSocios())
+
+  return (
+    <div className="entrada flex flex-col gap-5">
+      <MetaDelMes />
+      <Indicadores
+        datos={[
+          { nombre: 'Socios activos', valor: String(r.activos), detalle: `de ${r.registrados} registrados` },
+          { nombre: 'Ingresos hoy', valor: String(asistencia.ingresos), detalle: `${asistencia.adentro} adentro ahora` },
+          { nombre: 'Cuotas vencidas', valor: String(r.vencidos), detalle: `${pesos(r.pendiente)} pendientes`, alerta: true },
+        ]}
+      />
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(22rem,1fr))] gap-5">
+        <Panel titulo="Vencimientos">
+          <Lista filas={filasDeVencimientos(r.urgentes)} vacio="No hay cuotas por vencer." />
+        </Panel>
+        <Panel titulo="Clases de hoy">
+          <Lista filas={clasesDeHoy} vacio="Hoy no hay clases." />
+        </Panel>
+      </div>
+    </div>
+  )
+}
+
+export default PanelDueno
