@@ -26,7 +26,7 @@ function Cuerpo3D({ activos }: { activos: readonly Grupo[] }) {
       role="img"
       tabIndex={0}
       aria-label={`Figura 3D. Músculos marcados: ${clave || 'ninguno'}. Arrastra o usa las flechas para girarla.`}
-      className="h-[32rem] min-w-0 cursor-grab active:cursor-grabbing"
+      className="h-96 min-w-0 xl:h-[32rem] cursor-grab active:cursor-grabbing"
     />
   )
 }

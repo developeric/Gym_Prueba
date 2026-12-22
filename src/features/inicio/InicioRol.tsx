@@ -29,7 +29,7 @@ function InicioRol({ rol }: { rol: Exclude<Rol, 'dueno'> }) {
         </div>
       )}
       <Indicadores datos={inicio.indicadores} />
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(22rem,1fr))] gap-5">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(22rem,100%),1fr))] gap-3 sm:gap-5">
         {inicio.listas.map((l) => (
           <Panel key={l.titulo} titulo={l.titulo}>
             <Lista filas={l.filas} vacio={l.vacio} />

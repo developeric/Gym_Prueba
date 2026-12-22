@@ -34,6 +34,11 @@ function PantallaSocios() {
   const elegir = (numero: number) => conTransicion(() => setElegido(numero === elegido ? null : numero))
 
   useEffect(() => {
+    // Sin la lista al lado, la ficha se muestra desde arriba.
+    if (elegido !== null && window.matchMedia('(max-width: 1023px)').matches) window.scrollTo(0, 0)
+  }, [elegido])
+
+  useEffect(() => {
     // Con un diálogo abierto, Esc cierra solo el diálogo.
     if (elegido === null || abierto !== null) return
     const alTeclear = (e: KeyboardEvent) => {
@@ -74,6 +79,17 @@ function PantallaSocios() {
     }
   }
 
+  const botonesExcel = (clase: string) => (
+    <>
+      <button type="button" onClick={() => archivo.current?.click()} className={`${boton} ${clase}`}>
+        Importar Excel
+      </button>
+      <button type="button" onClick={exportar} className={`${boton} ${clase}`}>
+        Exportar Excel
+      </button>
+    </>
+  )
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-end gap-3">
@@ -81,19 +97,17 @@ function PantallaSocios() {
           {aviso}
         </p>
         <input ref={archivo} type="file" accept=".xlsx" onChange={importar} className="hidden" />
-        <button type="button" onClick={() => archivo.current?.click()} className={boton}>
-          Importar Excel
-        </button>
-        <button type="button" onClick={exportar} className={boton}>
-          Exportar Excel
-        </button>
-        <button type="button" onClick={() => setAbierto({ tipo: 'nuevo' })} className={botonRojo}>
+        {botonesExcel('max-lg:hidden')}
+        <button type="button" onClick={() => setAbierto({ tipo: 'nuevo' })} className={`${botonRojo} max-lg:flex-1`}>
           Nuevo cliente
         </button>
       </div>
 
-      <div className={`grid items-start gap-5 ${socio ? 'grid-cols-[minmax(17rem,2fr)_minmax(0,3fr)]' : 'grid-cols-1'}`}>
-        <ListaSocios socios={socios} elegido={socio?.numero ?? null} alElegir={elegir} />
+      <div className={`grid items-start gap-5 ${socio ? 'grid-cols-1 lg:grid-cols-[minmax(17rem,2fr)_minmax(0,3fr)]' : 'grid-cols-1'}`}>
+        {/* En pantallas chicas la ficha reemplaza a la lista. */}
+        <div className={`min-w-0 ${socio ? 'max-lg:hidden' : ''}`}>
+          <ListaSocios socios={socios} elegido={socio?.numero ?? null} alElegir={elegir} />
+        </div>
         {socio && (
           <FichaSocio
             key={socio.numero}
@@ -107,6 +121,8 @@ function PantallaSocios() {
           />
         )}
       </div>
+
+      {!socio && <div className="flex gap-4 lg:hidden">{botonesExcel('flex-1')}</div>}
 
       {abierto?.tipo === 'nuevo' && (
         <AltaCliente
@@ -141,7 +157,7 @@ function PantallaSocios() {
 
       {abierto?.tipo === 'baja' && socio && (
         <Dialogo titulo="Dar de baja" alCerrar={cerrar}>
-          <p className="mb-5">{socio.nombre} dejará de aparecer en las listas. Sus pagos se conservan y puedes reactivarlo desde «Inactivos».</p>
+          <p className="mb-5">{socio.nombre} quedará como inactivo y no aparecerá en asistencia, clases ni rutinas. Sus pagos se conservan y puedes reactivarlo.</p>
           <div className="flex justify-end gap-3">
             <button type="button" onClick={cerrar} className={boton}>
               Cancelar

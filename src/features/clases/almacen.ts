@@ -42,11 +42,6 @@ export function agregarClase(clase: Omit<Clase, 'id'>): void {
   clases.cambiar((lista) => [...lista, { ...clase, id: crypto.randomUUID() }])
 }
 
-export function quitarClase(id: string): void {
-  clases.cambiar((lista) => lista.filter((c) => c.id !== id))
-  inscripciones.cambiar((lista) => lista.filter((i) => i.claseId !== id))
-}
-
 export function anotar(claseId: string, numero: number, fecha: string): void {
   inscripciones.cambiar((lista) =>
     lista.some((i) => i.claseId === claseId && i.numero === numero && i.fecha === fecha) ? lista : [...lista, { claseId, numero, fecha }],

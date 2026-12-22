@@ -39,12 +39,12 @@ function DetalleMes({ mes, semana, semanas, alCambiarSemana, porFecha, planes, n
         <h2 className="text-2xl font-extrabold">{mes}</h2>
         <Pestanas nombre="Semana" opciones={['Todo el mes', ...semanas]} activa={semana} alCambiar={alCambiarSemana} />
       </div>
-      <div className="grid grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)] items-start gap-3">
+      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)]">
         <div className="flex min-w-0 flex-col gap-2">
           <Barras
             titulo="Ingresos y egresos por día"
             columna="Día"
-            alto="h-96"
+            alto="h-64 sm:h-96"
             etiquetas={porFecha.map((d) => d.etiqueta)}
             formato={millones}
             series={[

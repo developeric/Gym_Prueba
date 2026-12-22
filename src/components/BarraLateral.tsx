@@ -4,7 +4,7 @@ import IconoSeccion from './IconoSeccion'
 
 function BarraLateral({ rol, activa }: { rol: Rol; activa: string }) {
   return (
-    <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col bg-menu px-4 py-8">
+    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col lg:flex bg-menu px-4 py-8">
       <p className="px-3 pb-8 text-xl font-extrabold">Tu gimnasio</p>
       <nav aria-label="Principal" className="flex flex-col gap-1">
         {menus[rol].map((s) => (

@@ -19,7 +19,7 @@ function MiCuota() {
         <h2 className="text-gris">
           Plan {socio.plan} · {pesos(precios[socio.plan])} {diario ? 'por día' : 'por mes'}
         </h2>
-        <p className={`text-5xl font-extrabold ${estado === 'Vencida' ? 'text-alerta' : ''}`}>{textoVencimiento(socio)}</p>
+        <p className={`text-4xl font-extrabold sm:text-5xl ${estado === 'Vencida' ? 'text-alerta' : ''}`}>{textoVencimiento(socio)}</p>
         <p className="text-gris">
           {diario ? estado : `${fechaCorta(socio.vencimiento)} · ${estado}`} · Ves la app como {socio.nombre} (ejemplo)
         </p>

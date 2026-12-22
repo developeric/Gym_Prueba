@@ -24,7 +24,7 @@ function FichaSocio({ socio, alPagar, alEditar, alCambiarBaja, alCerrar }: Props
   ]
 
   return (
-    <article className="entrada sticky top-4 rounded-2xl bg-superficie p-9">
+    <article className="entrada rounded-2xl bg-superficie p-5 sm:p-9 lg:sticky lg:top-4">
       <div className="flex items-start justify-between">
         <Avatar nombre={socio.nombre} tamano="grande" />
         <button
@@ -44,7 +44,7 @@ function FichaSocio({ socio, alPagar, alEditar, alCambiarBaja, alCerrar }: Props
       </p>
       <dl className="my-6 divide-y divide-linea">
         {datos.map(([nombre, valor]) => (
-          <div key={nombre} className="grid grid-cols-[10rem_1fr] py-3">
+          <div key={nombre} className="grid grid-cols-[7rem_1fr] sm:grid-cols-[10rem_1fr] py-3">
             <dt className="text-gris">{nombre}</dt>
             <dd className="font-medium">{valor}</dd>
           </div>

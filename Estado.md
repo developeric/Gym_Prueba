@@ -4,7 +4,7 @@
 
 ## Etapa actual
 
-**1. Diseño funcional** — layout, navegación por rol y panel del dueño listos (estilo "Estudio", ver `DESIGN.md`).
+**2. Responsive** — diseño de escritorio y adaptación a celular y tablet listos (falta probar en equipos reales). Sigue la etapa 3: Supabase, Vercel y PWA.
 
 ## Hecho
 
@@ -41,7 +41,7 @@
 - [x] Animaciones con desenfoque y fundido (secciones, roles, modo, entradas) y botón para activarlas o desactivarlas
 
 ### Después
-- [ ] Responsive
+- [x] Responsive: barra inferior en celular y tablet, y celular con "Dato destacado" (falta probar en equipos reales)
 - [ ] Supabase (tablas, autenticación, RLS)
 - [ ] Deploy en Vercel
 - [ ] PWA instalable

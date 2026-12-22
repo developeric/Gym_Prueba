@@ -68,8 +68,9 @@ function Barras({ titulo, etiquetas, series, formato = String, columna, alto = '
         ))}
       </div>
       <div aria-hidden="true" className="flex pt-1 text-center text-xs text-gris">
-        {etiquetas.map((e) => (
-          <span key={e} className="min-w-0 flex-1">
+        {etiquetas.map((e, i) => (
+          // Con muchas barras, en el celular se rotula una de cada cinco.
+          <span key={e} className={`min-w-0 flex-1 ${etiquetas.length > 16 && i % 5 !== 0 ? 'max-sm:invisible' : ''}`}>
             {e}
           </span>
         ))}

@@ -63,7 +63,7 @@ function PantallaReportes() {
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-superficie px-6 py-5">
         <div>
           <h2 className="text-gris">Ganancia de {actual.largo.toLowerCase()}</h2>
-          <p className={`text-6xl font-extrabold ${ganancia < 0 ? 'text-alerta' : ''}`}>{pesos(ganancia)}</p>
+          <p className={`text-4xl font-extrabold sm:text-6xl ${ganancia < 0 ? 'text-alerta' : ''}`}>{pesos(ganancia)}</p>
           <p className="text-gris">
             Ingresos {pesos(actual.ingresos)} · Egresos {pesos(actual.egresos)}
           </p>

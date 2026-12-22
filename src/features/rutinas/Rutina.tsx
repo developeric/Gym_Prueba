@@ -20,8 +20,8 @@ function Rutina({ numero, nombre, editable }: { numero: number; nombre: string; 
   const activos = grupos.filter((g) => (marcado ? marcado.grupo === g : lista.some((e) => e.grupo === g)))
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_minmax(14rem,20rem)] items-start gap-4">
-      <section className="min-w-0 rounded-2xl bg-superficie p-5">
+    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(14rem,20rem)]">
+      <section className="min-w-0 rounded-2xl bg-superficie p-4 sm:p-5">
         <h2 className="mb-3 text-2xl font-extrabold">{nombre}</h2>
         <Pestanas
           nombre="Día de la rutina"
@@ -72,9 +72,9 @@ function Rutina({ numero, nombre, editable }: { numero: number; nombre: string; 
         )}
       </section>
 
-      <section aria-label="Músculos" className="sticky top-4 rounded-2xl bg-superficie p-4 text-center">
+      <section aria-label="Músculos" className="rounded-2xl xl:sticky xl:top-4 bg-superficie p-4 text-center">
         <p className="font-bold">{activos.length > 0 ? activos.join(', ') : 'Sin músculos marcados'}</p>
-        <Suspense fallback={<p className="h-[32rem] pt-40 text-gris">Cargando figura 3D…</p>}>
+        <Suspense fallback={<p className="h-96 pt-40 xl:h-[32rem] text-gris">Cargando figura 3D…</p>}>
           <Cuerpo3D activos={activos} />
         </Suspense>
         <p className="text-sm text-gris">Arrastra para girar</p>

@@ -44,3 +44,13 @@ Elegante y rápido (0,2 a 0,4 s), con desenfoque y fundido.
 - Una pieza protagonista por pantalla, solo en panel, asistencia (plano) y rutinas (cuerpo).
 - Materiales: acero, goma y rojo. Se gira con el ratón o las flechas; respeta "reducir movimiento".
 - Cargar siempre con `React.lazy` (three.js es pesado). Caja y tablas, sin 3D.
+
+## Encabezado
+
+Título y fecha a la izquierda; arriba a la derecha, el engranaje de Ajustes (rol y animaciones) y el modo claro/oscuro.
+
+## Pantallas chicas
+
+- Desde 1024 px: menú lateral. Por debajo (tablet y celular): barra inferior.
+- Celular (menos de 640 px), estilo "Dato destacado": la cifra principal en grande y el resto en fichas que se deslizan de costado. Sin la mancuerna 3D.
+- En celular y tablet la ficha del cliente reemplaza a la lista.

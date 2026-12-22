@@ -63,8 +63,8 @@ function PantallaAsistencia() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        {horario && <p className="mr-auto font-bold text-alerta">{horario}</p>}
+      <div className="flex flex-col items-center gap-2 text-center">
+        {horario && <p className="font-bold text-alerta">{horario}</p>}
         <button type="button" onClick={() => conTransicion(() => setAutoservicio(true))} className={boton}>
           Modo autoservicio
         </button>

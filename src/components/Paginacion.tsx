@@ -5,7 +5,7 @@ interface Props {
 }
 
 const estilo =
-  'cursor-pointer rounded-xl border border-linea bg-superficie px-4 py-2 text-sm font-bold disabled:cursor-default disabled:opacity-40 aria-[current=page]:border-rojo aria-[current=page]:bg-rojo aria-[current=page]:text-white'
+  'cursor-pointer rounded-xl border border-linea bg-superficie px-3 py-2 sm:px-4 text-sm font-bold disabled:cursor-default disabled:opacity-40 aria-[current=page]:border-rojo aria-[current=page]:bg-rojo aria-[current=page]:text-white'
 
 /** Hasta 7 páginas se ven todas; con más, la primera, la última y las vecinas de la actual (null marca un salto). */
 function numeros(pagina: number, total: number): (number | null)[] {

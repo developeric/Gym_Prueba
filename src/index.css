@@ -51,3 +51,8 @@
     outline-offset: 2px;
   }
 }
+
+/* Tiras que se deslizan con el dedo, sin barra a la vista. */
+@utility sin-barra {
+  scrollbar-width: none;
+}

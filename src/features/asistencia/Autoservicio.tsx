@@ -76,26 +76,26 @@ function Autoservicio({ socios, alSalir }: { socios: Socio[]; alSalir: () => voi
       aria-label="Autoservicio de ingreso"
       className="dialogo m-0 h-dvh max-h-none w-screen max-w-none bg-fondo text-tinta"
     >
-      <button type="button" onClick={alSalir} className="absolute top-6 right-8 cursor-pointer text-gris hover:text-tinta">
+      <button type="button" onClick={alSalir} className="absolute top-4 right-4 sm:top-6 sm:right-8 cursor-pointer text-gris hover:text-tinta">
         Salir del autoservicio
       </button>
-      <div className="grid h-full grid-cols-2 items-center gap-8 px-20">
+      <div className="grid min-h-full content-center items-center gap-8 px-5 py-14 md:grid-cols-2 lg:px-20">
         <div>
           <div role="status">
-            <h2 className="text-6xl leading-tight font-extrabold">{mensaje.titulo}</h2>
+            <h2 className="text-4xl leading-tight lg:text-6xl font-extrabold">{mensaje.titulo}</h2>
             <p className={`mt-5 text-2xl ${mensaje.alerta ? 'font-bold text-alerta' : 'text-gris'}`}>{mensaje.detalle}</p>
           </div>
-          <output aria-label="Número marcado" className="mt-8 block h-22 max-w-sm rounded-2xl border border-linea bg-superficie px-6 py-4 text-5xl">
+          <output aria-label="Número marcado" className="mt-5 block h-22 max-w-sm sm:mt-8 rounded-2xl border border-linea bg-superficie px-6 py-4 text-5xl">
             {numero}
           </output>
         </div>
-        <div className="grid grid-cols-[repeat(3,7rem)] justify-center gap-4">
+        <div className="grid grid-cols-[repeat(3,minmax(0,7rem))] justify-center gap-3 sm:gap-4">
           {teclas.map((t) => (
             <button
               key={t}
               type="button"
               onClick={() => pulsar(t)}
-              className={`h-22 cursor-pointer rounded-2xl font-extrabold ${t === 'OK' ? 'bg-rojo text-3xl text-white' : 'bg-superficie'} ${t === 'Borrar' ? 'text-lg' : 'text-3xl'}`}
+              className={`h-18 cursor-pointer sm:h-22 rounded-2xl font-extrabold ${t === 'OK' ? 'bg-rojo text-3xl text-white' : 'bg-superficie'} ${t === 'Borrar' ? 'text-lg' : 'text-3xl'}`}
             >
               {t}
             </button>

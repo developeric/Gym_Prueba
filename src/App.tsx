@@ -5,12 +5,12 @@ import MiRutina from './features/rutinas/MiRutina'
 import SeccionCaja from './features/caja/SeccionCaja'
 import AsistenciaClases from './features/asistencia/AsistenciaClases'
 import MiCuota from './features/socios/MiCuota'
+import BarraInferior from './components/BarraInferior'
+import BotonAjustes from './components/BotonAjustes'
 import BarraLateral from './components/BarraLateral'
-import BotonAnimaciones from './components/BotonAnimaciones'
 import BotonContacto from './components/BotonContacto'
 import BotonTema from './components/BotonTema'
 import SeccionPendiente from './components/SeccionPendiente'
-import SelectorRol from './components/SelectorRol'
 import InicioRol from './features/inicio/InicioRol'
 import { useRuta } from './features/navegacion/useRuta'
 import PanelDueno from './features/panel/PanelDueno'
@@ -28,15 +28,14 @@ function App() {
   return (
     <div className="flex min-h-screen">
       <BarraLateral rol={rol} activa={seccion.id} />
-      <main className="min-w-0 flex-1 px-9 pt-7 pb-28">
-        <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-extrabold">{seccion.nombre}</h1>
+      <main className="min-w-0 flex-1 px-4 pt-3 pb-44 sm:px-6 lg:px-9 lg:pt-7 lg:pb-28">
+        <header className="mb-4 flex items-start justify-between gap-3 lg:mb-6">
+          <div className="min-w-0">
+            <h1 className="text-xl font-extrabold min-[360px]:text-2xl sm:text-3xl">{seccion.nombre}</h1>
             <p className="text-gris">{fechaDeHoy()}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <SelectorRol rol={rol} />
-            <BotonAnimaciones />
+          <div className="flex shrink-0 gap-2">
+            <BotonAjustes rol={rol} />
             <BotonTema />
           </div>
         </header>
@@ -64,6 +63,7 @@ function App() {
           )}
         </div>
       </main>
+      <BarraInferior rol={rol} activa={seccion.id} />
       <BotonContacto />
     </div>
   )

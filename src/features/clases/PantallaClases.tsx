@@ -1,18 +1,17 @@
 import { useState } from 'react'
-import Dialogo from '../../components/Dialogo'
 import Pestanas from '../../components/Pestanas'
 import { boton, botonRojo } from '../../components/estilos'
 import { conTransicion } from '../../lib/animaciones'
 import { fechaCorta, hoy } from '../../lib/fechas'
-import { diaDeHoy, dias, fechasDeLaSemana } from '../../lib/semana'
+import { diaDeHoy, dias, esDomingo, fechasDeLaSemana } from '../../lib/semana'
 import type { Rol } from '../navegacion/menu'
 import { useSocios } from '../socios/almacen'
-import { anotar, delDia, desanotar, quitarClase, textoAnotados, useClases, useInscripciones } from './almacen'
+import { anotar, delDia, desanotar, textoAnotados, useClases, useInscripciones } from './almacen'
 import { SOCIO_DEMO, type Clase } from './datos'
 import DialogoAnotados from './DialogoAnotados'
 import FormularioClase from './FormularioClase'
 
-type Abierto = { tipo: 'nueva' } | { tipo: 'anotados' | 'quitar'; clase: Clase } | null
+type Abierto = { tipo: 'nueva' } | { tipo: 'anotados'; clase: Clase } | null
 
 function PantallaClases({ rol }: { rol: Rol }) {
   const [dia, setDia] = useState(diaDeHoy)
@@ -24,16 +23,12 @@ function PantallaClases({ rol }: { rol: Rol }) {
   const pasado = fecha < hoy()
   const gestiona = rol === 'dueno' || rol === 'profesor'
   const cerrar = () => setAbierto(null)
+  const pestanas = dias.map((d, i) => (!esDomingo() && i === diaDeHoy() ? 'Hoy' : d.slice(0, 3)))
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Pestanas nombre="Día" opciones={dias} activa={dia} alCambiar={(i) => conTransicion(() => setDia(i))} />
-        {gestiona && (
-          <button type="button" onClick={() => setAbierto({ tipo: 'nueva' })} className={botonRojo}>
-            Nueva clase
-          </button>
-        )}
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+        <Pestanas enFila nombre="Día" opciones={pestanas} activa={dia} alCambiar={(i) => conTransicion(() => setDia(i))} />
       </div>
       <p className="text-gris">
         {dias[dia]} {fechaCorta(fecha)}
@@ -41,7 +36,7 @@ function PantallaClases({ rol }: { rol: Rol }) {
         {rol === 'socio' && socio ? ` · Ves la app como ${socio.nombre} (ejemplo)` : ''}
       </p>
 
-      <section key={dia} aria-label="Clases del día" className="rounded-2xl bg-superficie px-6">
+      <section key={dia} aria-label="Clases del día" className="rounded-2xl bg-superficie px-4 sm:px-6">
         {clases.length === 0 ? (
           <p className="py-6 text-gris">No hay clases este día.</p>
         ) : (
@@ -50,8 +45,8 @@ function PantallaClases({ rol }: { rol: Rol }) {
               const anotados = inscripciones.filter((i) => i.claseId === c.id && i.fecha === fecha)
               const yo = anotados.some((i) => i.numero === SOCIO_DEMO)
               return (
-                <li key={c.id} className="flex flex-wrap items-center gap-x-6 gap-y-2 py-6">
-                  <span className="w-32 text-4xl font-extrabold">{c.hora}</span>
+                <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4 sm:gap-x-6 sm:py-6">
+                  <span className="w-20 text-2xl font-extrabold sm:w-32 sm:text-4xl">{c.hora}</span>
                   <span className="min-w-40 flex-1">
                     <span className="block text-xl font-bold">{c.nombre}</span>
                     <span className="text-gris">Prof. {c.profesor}</span>
@@ -74,11 +69,6 @@ function PantallaClases({ rol }: { rol: Rol }) {
                       <button type="button" onClick={() => setAbierto({ tipo: 'anotados', clase: c })} className={rol === 'profesor' || pasado ? boton : botonRojo}>
                         {rol === 'profesor' || pasado ? 'Ver anotados' : 'Anotar cliente'}
                       </button>
-                      {gestiona && (
-                        <button type="button" onClick={() => setAbierto({ tipo: 'quitar', clase: c })} className={boton}>
-                          Quitar
-                        </button>
-                      )}
                     </>
                   )}
                 </li>
@@ -87,31 +77,14 @@ function PantallaClases({ rol }: { rol: Rol }) {
           </ul>
         )}
       </section>
+      {gestiona && (
+        <button type="button" onClick={() => setAbierto({ tipo: 'nueva' })} className={`${botonRojo} self-start max-sm:self-stretch`}>
+          Nueva clase
+        </button>
+      )}
 
       {abierto?.tipo === 'nueva' && <FormularioClase diaInicial={dia} alCerrar={cerrar} />}
       {abierto?.tipo === 'anotados' && <DialogoAnotados clase={abierto.clase} fecha={fecha} puedeAnotar={rol !== 'profesor' && !pasado} alCerrar={cerrar} />}
-      {abierto?.tipo === 'quitar' && (
-        <Dialogo titulo="Quitar clase" alCerrar={cerrar}>
-          <p className="mb-5">
-            Se quitará {abierto.clase.nombre} de los {dias[abierto.clase.dia].toLowerCase()} a las {abierto.clase.hora}, todas las semanas, con sus anotados.
-          </p>
-          <div className="flex justify-end gap-3">
-            <button type="button" onClick={cerrar} className={boton}>
-              Cancelar
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                quitarClase(abierto.clase.id)
-                cerrar()
-              }}
-              className={botonRojo}
-            >
-              Quitar clase
-            </button>
-          </div>
-        </Dialogo>
-      )}
     </div>
   )
 }

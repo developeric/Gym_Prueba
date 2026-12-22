@@ -79,6 +79,8 @@ export function crearEscena(contenedor: HTMLElement): Escena {
   controles.enablePan = false
   controles.minPolarAngle = controles.maxPolarAngle = Math.PI / 2
   controles.saveState()
+  // Deslizar hacia arriba o abajo sigue moviendo la página.
+  renderer.domElement.style.touchAction = 'pan-y'
 
   let giro = 0
   const alTeclear = (e: KeyboardEvent) => {

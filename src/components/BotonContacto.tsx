@@ -20,7 +20,7 @@ function BotonContacto() {
 
   return (
     <div
-      className="fixed right-8 bottom-7 z-10 flex flex-col items-end gap-3"
+      className="fixed right-4 bottom-24 z-10 lg:right-8 lg:bottom-7 flex flex-col items-end gap-3"
       onKeyDown={(e) => {
         if (e.key === 'Escape') setAbierto(false)
       }}
@@ -59,7 +59,7 @@ function BotonContacto() {
         aria-controls="contacto"
         aria-label={abierto ? 'Cerrar contacto' : 'Ver contacto del gimnasio'}
         onClick={() => setAbierto(!abierto)}
-        className="group grid size-15 cursor-pointer place-items-center rounded-full bg-rojo text-white shadow-lg shadow-rojo/30"
+        className="group grid size-13 cursor-pointer lg:size-15 place-items-center rounded-full bg-rojo text-white shadow-lg shadow-rojo/30"
       >
         <span className="transition-transform duration-300 group-aria-expanded:rotate-45 [&>svg]:size-7">
           <Trazo d="M12 5v14M5 12h14" />

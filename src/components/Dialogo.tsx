@@ -11,7 +11,7 @@ function Dialogo({ titulo, alCerrar, children }: { titulo: string; alCerrar: () 
     <dialog
       ref={dialogo}
       onClose={alCerrar}
-      className="dialogo m-auto w-full max-w-md rounded-3xl bg-superficie p-7 text-tinta backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+      className="dialogo m-auto w-[calc(100%-1.5rem)] max-w-md rounded-3xl bg-superficie p-5 sm:p-7 text-tinta backdrop:bg-black/50 backdrop:backdrop-blur-sm"
     >
       <h2 className="mb-4 text-xl font-bold">{titulo}</h2>
       {children}

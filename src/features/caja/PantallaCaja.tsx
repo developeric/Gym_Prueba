@@ -41,18 +41,19 @@ function PantallaCaja() {
             valor: pesos(neto(deHoy)),
             detalle: 'Ingresos menos egresos',
             alerta: neto(deHoy) < 0,
+            destacado: true,
           },
         ]}
       />
 
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={() => setAbierto({ tipo: 'movimiento', de: 'ingreso' })} className={botonRojo}>
+        <button type="button" onClick={() => setAbierto({ tipo: 'movimiento', de: 'ingreso' })} className={`${boton} max-sm:flex-1`}>
           Ingreso
         </button>
-        <button type="button" onClick={() => setAbierto({ tipo: 'movimiento', de: 'egreso' })} className={boton}>
+        <button type="button" onClick={() => setAbierto({ tipo: 'movimiento', de: 'egreso' })} className={`${boton} max-sm:flex-1`}>
           Egreso
         </button>
-        <button type="button" onClick={() => setAbierto({ tipo: 'cierre' })} className={`${boton} ml-auto`}>
+        <button type="button" onClick={() => setAbierto({ tipo: 'cierre' })} className={`${boton} ml-auto max-sm:w-full`}>
           {cierre ? 'Volver a cerrar caja' : 'Cerrar caja'}
         </button>
       </div>
@@ -71,11 +72,12 @@ function PantallaCaja() {
         ) : (
           <ul className="entrada-filas divide-y divide-linea">
             {deHoy.slice((actual - 1) * POR_PAGINA, actual * POR_PAGINA).map((l) => (
-              <li key={l.id} className="flex items-center gap-4 py-3">
-                <span className="w-14 shrink-0 text-gris">{l.hora}</span>
+              <li key={l.id} className="flex items-center gap-3 py-3 sm:gap-4">
+                <span className="w-14 shrink-0 text-gris max-sm:hidden">{l.hora}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-bold">{l.concepto}</span>
                   <span className="text-sm text-gris">
+                    <span className="sm:hidden">{l.hora} · </span>
                     {l.categoria} · {l.medio}
                   </span>
                 </span>
@@ -84,7 +86,7 @@ function PantallaCaja() {
                     Quitar
                   </button>
                 )}
-                <span className={`w-28 text-right font-bold ${l.tipo === 'egreso' ? 'text-alerta' : ''}`}>
+                <span className={`shrink-0 text-right font-bold sm:w-28 ${l.tipo === 'egreso' ? 'text-alerta' : ''}`}>
                   {l.tipo === 'egreso' ? '−' : '+'}
                   {pesos(l.monto)}
                 </span>
