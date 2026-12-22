@@ -26,7 +26,7 @@ export interface Cierre {
 }
 
 export const categorias: Record<Tipo, string[]> = {
-  ingreso: ['Bebidas', 'Productos', 'Otros'],
+  ingreso: ['Bebidas', 'Suplementos', 'Productos', 'Otros'],
   egreso: ['Alquiler', 'Sueldos', 'Servicios', 'Limpieza', 'Mantenimiento', 'Compras', 'Otros'],
 }
 
@@ -36,7 +36,7 @@ export function movimientosDeEjemplo(): Movimiento[] {
   return [
     { id: 'm1', tipo: 'ingreso', concepto: 'Venta de bebidas', categoria: 'Bebidas', monto: 4_500, medio: 'Efectivo', fecha: hoy(), hora: '09:15' },
     { id: 'm2', tipo: 'egreso', concepto: 'Artículos de limpieza', categoria: 'Limpieza', monto: 18_000, medio: 'Efectivo', fecha: hoy(), hora: '08:40' },
-    { id: 'm3', tipo: 'egreso', concepto: 'Alquiler del local', categoria: 'Alquiler', monto: 450_000, medio: 'Transferencia', fecha: primero, hora: '10:00' },
-    { id: 'm4', tipo: 'egreso', concepto: 'Sueldos', categoria: 'Sueldos', monto: 600_000, medio: 'Transferencia', fecha: primero, hora: '10:05' },
+    { id: 'm3', tipo: 'egreso', concepto: 'Alquiler del local', categoria: 'Alquiler', monto: 310_000, medio: 'Transferencia', fecha: primero, hora: '10:00' },
+    { id: 'm4', tipo: 'egreso', concepto: 'Sueldos', categoria: 'Sueldos', monto: 450_000, medio: 'Transferencia', fecha: primero, hora: '10:05' },
   ]
 }

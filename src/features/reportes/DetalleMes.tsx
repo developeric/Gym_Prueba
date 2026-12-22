@@ -62,9 +62,9 @@ function DetalleMes({ mes, semana, semanas, alCambiarSemana, porFecha, planes, n
           {simple('Clientes por plan', 'Plan', 'Clientes', planes)}
           <p className="px-2 text-sm text-gris">{notaPlanes}</p>
           {simple('Asistencia por día', 'Día', 'Ingresos', porDia)}
-          {simple('Asistencia por hora', 'Hora', 'Ingresos', porHora)}
         </div>
       </div>
+      {simple('Asistencia por hora', 'Hora', 'Ingresos', porHora)}
     </section>
   )
 }
