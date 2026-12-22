@@ -1,14 +1,13 @@
 import { useState, type FormEvent } from 'react'
-import Dialogo from '../../components/Dialogo'
 import Indicadores from '../../components/Indicadores'
 import Paginacion from '../../components/Paginacion'
 import Panel from '../../components/Panel'
-import { boton, botonRojo, campo } from '../../components/estilos'
+import { boton, campo } from '../../components/estilos'
 import { conTransicion } from '../../lib/animaciones'
-import { pesos } from '../../lib/formato'
 import { useSocios } from '../socios/almacen'
-import { estadoDe, precios } from '../socios/cuotas'
+import { estadoDe } from '../socios/cuotas'
 import { cobrar } from '../socios/pagos'
+import DialogoCobro from '../socios/DialogoCobro'
 import type { Socio } from '../socios/tipos'
 import { avisoDeHorario } from '../../lib/horario'
 import { registrarIngreso, useIngresosDeHoy } from './almacen'
@@ -130,26 +129,14 @@ function PantallaAsistencia() {
       </Panel>
 
       {cobrando && socio && (
-        <Dialogo titulo="Registrar pago" alCerrar={() => setCobrando(false)}>
-          <p className="mb-5">
-            {socio.nombre} · plan {socio.plan} · <strong>{pesos(precios[socio.plan])}</strong>
-          </p>
-          <div className="flex justify-end gap-3">
-            <button type="button" onClick={() => setCobrando(false)} className={boton}>
-              Cancelar
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                cobrar(socio)
-                setCobrando(false)
-              }}
-              className={botonRojo}
-            >
-              Confirmar pago
-            </button>
-          </div>
-        </Dialogo>
+        <DialogoCobro
+          socio={socio}
+          alCerrar={() => setCobrando(false)}
+          alCobrar={(medio) => {
+            cobrar(socio, medio)
+            setCobrando(false)
+          }}
+        />
       )}
 
       {autoservicio && <Autoservicio socios={socios} alSalir={() => conTransicion(() => setAutoservicio(false))} />}

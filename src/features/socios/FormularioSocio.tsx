@@ -1,21 +1,24 @@
 import { useState, type FormEvent } from 'react'
 import Dialogo from '../../components/Dialogo'
 import { boton, botonRojo, campo } from '../../components/estilos'
-import { diasDesdeHoy } from '../../lib/fechas'
+import { diasDesdeHoy, hoy } from '../../lib/fechas'
 import { pesos } from '../../lib/formato'
+import type { Medio } from '../caja/datos'
 import { precios } from './cuotas'
+import SelectorMedio from './SelectorMedio'
 import { planes, type Plan, type Socio } from './tipos'
 
 interface Props {
   socio: Socio | null
   numero: number
-  alGuardar: (socio: Socio, cobrarAhora: boolean) => void
+  alGuardar: (socio: Socio, cobrarAhora: boolean, medio: Medio) => void
   alCerrar: () => void
 }
 
 /** Alta con nombre, teléfono y plan; al editar se puede corregir además el vencimiento. */
 function FormularioSocio({ socio, numero, alGuardar, alCerrar }: Props) {
   const [plan, setPlan] = useState<Plan>(socio?.plan ?? '6 días')
+  const [medio, setMedio] = useState<Medio>('Efectivo')
 
   const enviar = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -32,8 +35,10 @@ function FormularioSocio({ socio, numero, alGuardar, alCerrar }: Props) {
         // Sin pagar todavía, queda con fecha de ayer.
         vencimiento: socio ? String(datos.get('vencimiento')) : diasDesdeHoy(-1),
         ultimoPago: socio?.ultimoPago ?? '',
+        alta: socio ? socio.alta : hoy(),
       },
       boton?.getAttribute('value') === 'cobrar',
+      medio,
     )
   }
 
@@ -64,6 +69,7 @@ function FormularioSocio({ socio, numero, alGuardar, alCerrar }: Props) {
             <input name="vencimiento" type="date" required defaultValue={socio.vencimiento} className={campo} />
           </label>
         )}
+        {!socio && <SelectorMedio medio={medio} alCambiar={setMedio} />}
         <div className="flex flex-wrap justify-end gap-3">
           <button type="button" onClick={alCerrar} className={boton}>
             Cancelar

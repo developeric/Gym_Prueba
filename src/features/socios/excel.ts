@@ -82,6 +82,7 @@ export async function leerExcel(archivo: File, actuales: Socio[]): Promise<Impor
       numero,
       nombre,
       plan,
+      alta: anterior ? anterior.alta : hoy(),
       vencimiento,
       telefono: titulos.includes('teléfono') ? texto('Teléfono') : (anterior?.telefono ?? ''),
       ultimoPago: leerFecha(celda('Último pago')) ?? anterior?.ultimoPago ?? '',

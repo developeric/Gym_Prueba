@@ -71,6 +71,10 @@ export function registrarIngreso(numero: number): boolean {
   return true
 }
 
+export function useIngresos(): Ingreso[] {
+  return useSyncExternalStore(suscribir, () => ingresos)
+}
+
 export function useIngresosDeHoy(): Ingreso[] {
-  return useSyncExternalStore(suscribir, () => ingresos).filter((i) => diaDe(i) === hoy())
+  return useIngresos().filter((i) => diaDe(i) === hoy())
 }

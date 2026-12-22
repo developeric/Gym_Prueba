@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { hoy } from '../../lib/fechas'
+import { horaActual } from '../../lib/horario'
+import type { Medio } from '../caja/datos'
 import { guardarSocios, useSocios } from './almacen'
 import { precios, registrarPago } from './cuotas'
 import type { Socio } from './tipos'
@@ -9,6 +11,9 @@ export interface Pago {
   /** AAAA-MM-DD */
   fecha: string
   monto: number
+  medio?: Medio
+  /** HH:MM */
+  hora?: string
 }
 
 // Provisorio: los cobros viven en el navegador hasta que exista Supabase.
@@ -41,8 +46,8 @@ function suscribir(avisar: () => void) {
 }
 
 /** Cobra el plan del socio y lo anota. Devuelve false si no se pudo guardar. */
-export function cobrar(socio: Socio): boolean {
-  pagos = [...pagos, { numero: socio.numero, fecha: hoy(), monto: precios[socio.plan] }]
+export function cobrar(socio: Socio, medio: Medio): boolean {
+  pagos = [...pagos, { numero: socio.numero, fecha: hoy(), monto: precios[socio.plan], medio, hora: horaActual() }]
   let anotado = true
   try {
     localStorage.setItem(CLAVE, JSON.stringify(pagos))
@@ -53,12 +58,16 @@ export function cobrar(socio: Socio): boolean {
   return guardarSocios([registrarPago(socio)]) && anotado
 }
 
+/** Hora inventada, siempre igual para el mismo cliente. */
+const horaDeEjemplo = (numero: number) => `${String(8 + ((numero * 7) % 13)).padStart(2, '0')}:${String((numero * 17) % 60).padStart(2, '0')}`
+
 /** Los cobros anotados, más el último pago de quienes no tienen anotación (ejemplos e importados). */
-export function usePagos(): Pago[] {
+export function usePagos(): Required<Pago>[] {
   const anotados = useSyncExternalStore(suscribir, () => pagos)
   const socios = useSocios()
-  const otros = socios
+  const otros: Pago[] = socios
     .filter((s) => s.ultimoPago && !anotados.some((p) => p.numero === s.numero && p.fecha === s.ultimoPago))
     .map((s) => ({ numero: s.numero, fecha: s.ultimoPago, monto: precios[s.plan] }))
-  return [...anotados, ...otros]
+  // A los que no tienen medio u hora se les completa con un ejemplo.
+  return [...anotados, ...otros].map((p) => ({ medio: 'Efectivo' as const, hora: horaDeEjemplo(p.numero), ...p }))
 }

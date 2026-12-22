@@ -22,6 +22,7 @@
 - [x] Asistencia: ingreso desde recepción y modo autoservicio, aviso de cuota vencida con cobro, sin límite de tiempo
 - [x] Planes Diario (pase), 3 días y 6 días; alta de cliente con nombre, teléfono y plan (recepción y dueño); registro de pagos
 - [x] Clases sin cupo por día (anotan socio y recepción) y rutinas por cliente con figura 3D simple
+- [x] Caja: ingresos y egresos, medio de pago y cierre con conteo. Reportes del dueño con Excel y detalle por mes y semana (hora y medio de pago en todos los movimientos)
 
 ## Pendiente
 
@@ -33,7 +34,7 @@
 - [ ] Asistencia del profesor: quién asistió a cada clase
 - [ ] Clases: cargar el horario y los profesores reales
 - [ ] Rutinas: imágenes, GIFs o videos de cada ejercicio (más adelante)
-- [ ] Caja y reportes (ingresos, egresos, estadísticas)
+- [ ] Caja y reportes: cargar el historial real (hoy los meses anteriores y la semana de asistencia son de ejemplo)
 
 ### Mejoras visuales (look más premium y profesional)
 - [ ] Modelos 3D con Blender: crearlos, descargarlos de internet o modificarlos, y usarlos en three.js (mancuerna del panel, cuerpo en rutinas, plano en asistencia)

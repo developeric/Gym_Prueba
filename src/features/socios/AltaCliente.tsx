@@ -16,9 +16,9 @@ function AltaCliente({ alCrear, alCerrar }: Props) {
       socio={null}
       numero={siguienteNumero(socios)}
       alCerrar={alCerrar}
-      alGuardar={(socio, cobrarAhora) => {
+      alGuardar={(socio, cobrarAhora, medio) => {
         const creado = guardarSocios([socio])
-        const cobrado = cobrarAhora ? cobrar(socio) : true
+        const cobrado = cobrarAhora ? cobrar(socio, medio) : true
         alCrear(socio, creado && cobrado)
       }}
     />

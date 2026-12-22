@@ -2,15 +2,14 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import Dialogo from '../../components/Dialogo'
 import { boton, botonRojo } from '../../components/estilos'
 import { conTransicion } from '../../lib/animaciones'
-import { pesos } from '../../lib/formato'
 import { guardarSocios, useSocios } from './almacen'
 import AltaCliente from './AltaCliente'
-import { precios } from './cuotas'
 import type { Importacion } from './excel'
 import FichaSocio from './FichaSocio'
 import FormularioSocio from './FormularioSocio'
 import ListaSocios from './ListaSocios'
 import { cobrar } from './pagos'
+import DialogoCobro from './DialogoCobro'
 import type { Socio } from './tipos'
 
 type Abierto =
@@ -125,22 +124,14 @@ function PantallaSocios() {
       )}
 
       {abierto?.tipo === 'pago' && socio && (
-        <Dialogo titulo="Registrar pago" alCerrar={cerrar}>
-          <p className="mb-5">
-            {socio.nombre} · plan {socio.plan} · <strong>{pesos(precios[socio.plan])}</strong>
-          </p>
-          <div className="flex justify-end gap-3">
-            <button type="button" onClick={cerrar} className={boton}>
-              Cancelar
-            </button>
-            <button type="button" onClick={() => {
-                setAviso(cobrar(socio) ? `Pago de ${socio.nombre} registrado.` : 'No se pudo guardar el pago en este equipo.')
-                cerrar()
-              }} className={botonRojo}>
-              Confirmar pago
-            </button>
-          </div>
-        </Dialogo>
+        <DialogoCobro
+          socio={socio}
+          alCerrar={cerrar}
+          alCobrar={(medio) => {
+            setAviso(cobrar(socio, medio) ? `Pago de ${socio.nombre} registrado.` : 'No se pudo guardar el pago en este equipo.')
+            cerrar()
+          }}
+        />
       )}
 
       {abierto?.tipo === 'importar' && (

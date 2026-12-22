@@ -10,4 +10,6 @@ export interface Socio {
   vencimiento: string
   /** AAAA-MM-DD; vacío si no hay pagos registrados. */
   ultimoPago: string
+  /** AAAA-MM-DD; sin dato en los anteriores. */
+  alta?: string
 }
