@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import Dialogo from '../../components/Dialogo'
 import { boton, botonRojo } from '../../components/estilos'
+import { hoy } from '../../lib/fechas'
 import { conTransicion } from '../../lib/animaciones'
-import { guardarSocios, useSocios } from './almacen'
+import { guardarSocios, useTodosLosSocios } from './almacen'
 import AltaCliente from './AltaCliente'
 import type { Importacion } from './excel'
 import FichaSocio from './FichaSocio'
@@ -16,11 +17,12 @@ type Abierto =
   | { tipo: 'nuevo' }
   | { tipo: 'editar' }
   | { tipo: 'pago' }
+  | { tipo: 'baja' }
   | { tipo: 'importar'; resultado: Importacion }
   | null
 
 function PantallaSocios() {
-  const socios = useSocios()
+  const socios = useTodosLosSocios()
   const archivo = useRef<HTMLInputElement>(null)
   const [elegido, setElegido] = useState<number | null>(null)
   const [abierto, setAbierto] = useState<Abierto>(null)
@@ -99,6 +101,9 @@ function PantallaSocios() {
             alPagar={() => setAbierto({ tipo: 'pago' })}
             alEditar={() => setAbierto({ tipo: 'editar' })}
             alCerrar={cerrarFicha}
+            alCambiarBaja={() =>
+              socio.baja ? guardar([{ ...socio, baja: undefined }], `${socio.nombre} vuelve a estar activo.`) : setAbierto({ tipo: 'baja' })
+            }
           />
         )}
       </div>
@@ -132,6 +137,20 @@ function PantallaSocios() {
             cerrar()
           }}
         />
+      )}
+
+      {abierto?.tipo === 'baja' && socio && (
+        <Dialogo titulo="Dar de baja" alCerrar={cerrar}>
+          <p className="mb-5">{socio.nombre} dejará de aparecer en las listas. Sus pagos se conservan y puedes reactivarlo desde «Inactivos».</p>
+          <div className="flex justify-end gap-3">
+            <button type="button" onClick={cerrar} className={boton}>
+              Cancelar
+            </button>
+            <button type="button" onClick={() => guardar([{ ...socio, baja: hoy() }], `${socio.nombre} quedó inactivo.`)} className={botonRojo}>
+              Dar de baja
+            </button>
+          </div>
+        </Dialogo>
       )}
 
       {abierto?.tipo === 'importar' && (

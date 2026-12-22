@@ -1,5 +1,5 @@
 import { crearAlmacen } from '../../lib/almacenLocal'
-import { useSocios } from '../socios/almacen'
+import { useTodosLosSocios } from '../socios/almacen'
 import { usePagos } from '../socios/pagos'
 import { medios, movimientosDeEjemplo, type Cierre, type Medio, type Movimiento, type Tipo } from './datos'
 
@@ -52,7 +52,7 @@ export interface Linea {
 
 /** Cobros de cuotas y movimientos cargados a mano, del más reciente al más antiguo. */
 export function useLineas(): Linea[] {
-  const socios = useSocios()
+  const socios = useTodosLosSocios()
   const cobros: Linea[] = usePagos().map((p, i) => {
     const socio = socios.find((s) => s.numero === p.numero)
     return {

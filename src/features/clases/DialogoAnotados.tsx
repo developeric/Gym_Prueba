@@ -1,6 +1,6 @@
 import Dialogo from '../../components/Dialogo'
 import { boton } from '../../components/estilos'
-import { useSocios } from '../socios/almacen'
+import { useTodosLosSocios } from '../socios/almacen'
 import { anotar, desanotar, textoAnotados, useInscripciones } from './almacen'
 import BuscadorSocio from './BuscadorSocio'
 import type { Clase } from './datos'
@@ -14,7 +14,7 @@ interface Props {
 }
 
 function DialogoAnotados({ clase, fecha, puedeAnotar, alCerrar }: Props) {
-  const socios = useSocios()
+  const socios = useTodosLosSocios()
   const numeros = useInscripciones()
     .filter((i) => i.claseId === clase.id && i.fecha === fecha)
     .map((i) => i.numero)

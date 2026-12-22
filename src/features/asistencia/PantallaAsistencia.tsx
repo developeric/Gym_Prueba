@@ -4,7 +4,7 @@ import Paginacion from '../../components/Paginacion'
 import Panel from '../../components/Panel'
 import { boton, campo } from '../../components/estilos'
 import { conTransicion } from '../../lib/animaciones'
-import { useSocios } from '../socios/almacen'
+import { useSocios, useTodosLosSocios } from '../socios/almacen'
 import { estadoDe } from '../socios/cuotas'
 import { cobrar } from '../socios/pagos'
 import DialogoCobro from '../socios/DialogoCobro'
@@ -28,6 +28,7 @@ function buscar(socios: Socio[], texto: string): Socio[] {
 
 function PantallaAsistencia() {
   const socios = useSocios()
+  const todos = useTodosLosSocios()
   const deHoy = useIngresosDeHoy()
   const horario = avisoDeHorario()
   const [texto, setTexto] = useState('')
@@ -36,7 +37,7 @@ function PantallaAsistencia() {
   const [cobrando, setCobrando] = useState(false)
   const [autoservicio, setAutoservicio] = useState(false)
 
-  const porNumero = new Map(socios.map((s) => [s.numero, s]))
+  const porNumero = new Map(todos.map((s) => [s.numero, s]))
   const coincidencias = buscar(socios, texto)
   const socio = ultimo ? porNumero.get(ultimo.numero) : undefined
   const vencidos = deHoy.filter((i) => {

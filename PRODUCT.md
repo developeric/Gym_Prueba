@@ -29,7 +29,7 @@ Se usa tanto en el mostrador (rápido, con interrupciones) como en tareas de adm
 - Todavía no hay backend: los datos son de prueba y van separados de los componentes.
 - Interfaz en español.
 - Planes: Diario $10.000 (pase por el día), 3 días por semana $30.000 y 6 días $50.000 (cuota mensual).
-- Horario: lunes a sábado; el sábado solo a la tarde.
+- Horario: lunes a sábado; el sábado de 13 a 22.
 - Recepción y dueño dan de alta clientes (nombre, teléfono y plan).
 - Sin decidir: meta mensual de cobros y qué puede ver cada rol en detalle.
 

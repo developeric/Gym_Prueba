@@ -39,7 +39,7 @@ export async function exportar(socios: Socio[]): Promise<void> {
     s.plan,
     celdaFecha(s.vencimiento),
     celdaFecha(s.ultimoPago),
-    estadoDe(s),
+    s.baja ? 'Baja' : estadoDe(s),
   ])
   await writeXlsxFile([encabezado, ...filas], {
     sheet: 'Socios',
@@ -83,6 +83,7 @@ export async function leerExcel(archivo: File, actuales: Socio[]): Promise<Impor
       nombre,
       plan,
       alta: anterior ? anterior.alta : hoy(),
+      baja: anterior?.baja ?? (texto('Estado') === 'Baja' ? hoy() : undefined),
       vencimiento,
       telefono: titulos.includes('teléfono') ? texto('Teléfono') : (anterior?.telefono ?? ''),
       ultimoPago: leerFecha(celda('Último pago')) ?? anterior?.ultimoPago ?? '',

@@ -7,7 +7,7 @@ import FilaSocio from './FilaSocio'
 import type { Socio } from './tipos'
 
 const POR_PAGINA = 10
-const filtros: ('Todos' | Estado)[] = ['Todos', 'Vencida', 'Por vencer', 'Al día']
+const filtros: ('Todos' | 'Inactivos' | Estado)[] = ['Todos', 'Vencida', 'Por vencer', 'Al día', 'Inactivos']
 
 const sinAcentos = (texto: string) => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
@@ -27,7 +27,8 @@ function ListaSocios({ socios, elegido, alElegir }: Props) {
   const buscado = sinAcentos(busqueda.trim())
   const visibles = socios.filter(
     (s) =>
-      (filtro === 'Todos' || estadoDe(s) === filtro) &&
+      // Los dados de baja solo aparecen en "Inactivos".
+      (filtro === 'Inactivos' ? Boolean(s.baja) : !s.baja && (filtro === 'Todos' || estadoDe(s) === filtro)) &&
       sinAcentos(`${s.numero} ${s.nombre} ${s.telefono}`).includes(buscado),
   )
   const paginas = Math.max(1, Math.ceil(visibles.length / POR_PAGINA))

@@ -1,5 +1,6 @@
 // Historial de ejemplo, hasta que Supabase guarde el real. Siempre genera lo mismo.
 import { aTexto, hoy } from '../../lib/fechas'
+import { SABADO } from '../../lib/horario'
 import type { Linea } from '../caja/almacen'
 import { medios, type Medio } from '../caja/datos'
 import { precios } from '../socios/cuotas'
@@ -57,8 +58,7 @@ export function azar(semilla: number): number {
 }
 
 function elegirHora(semilla: number, sabado: boolean): number {
-  // Los sábados se abre solo a la tarde.
-  const horas = porHora.filter(([h]) => !sabado || h >= 12)
+  const horas = porHora.filter(([h]) => !sabado || (h >= SABADO.abre && h < SABADO.cierra))
   let resto = azar(semilla) * horas.reduce((suma, [, peso]) => suma + peso, 0)
   return (horas.find(([, peso]) => (resto -= peso) < 0) ?? horas[0])[0]
 }

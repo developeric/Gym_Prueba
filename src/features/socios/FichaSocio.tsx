@@ -3,16 +3,18 @@ import { fechaCorta } from '../../lib/fechas'
 import { pesos } from '../../lib/formato'
 import Avatar from './Avatar'
 import { estadoDe, precios, textoVencimiento } from './cuotas'
+import HistorialPagos from './HistorialPagos'
 import type { Socio } from './tipos'
 
 interface Props {
   socio: Socio
   alPagar: () => void
   alEditar: () => void
+  alCambiarBaja: () => void
   alCerrar: () => void
 }
 
-function FichaSocio({ socio, alPagar, alEditar, alCerrar }: Props) {
+function FichaSocio({ socio, alPagar, alEditar, alCambiarBaja, alCerrar }: Props) {
   const datos = [
     ['Número', String(socio.numero).padStart(4, '0')],
     ['Teléfono', socio.telefono || 'Sin teléfono'],
@@ -37,7 +39,9 @@ function FichaSocio({ socio, alPagar, alEditar, alCerrar }: Props) {
         </button>
       </div>
       <h2 className="mt-4 text-3xl font-extrabold">{socio.nombre}</h2>
-      <p className={estadoDe(socio) === 'Vencida' ? 'font-bold text-alerta' : 'text-gris'}>{textoVencimiento(socio)}</p>
+      <p className={!socio.baja && estadoDe(socio) === 'Vencida' ? 'font-bold text-alerta' : 'text-gris'}>
+        {socio.baja ? `Dado de baja el ${fechaCorta(socio.baja)}` : textoVencimiento(socio)}
+      </p>
       <dl className="my-6 divide-y divide-linea">
         {datos.map(([nombre, valor]) => (
           <div key={nombre} className="grid grid-cols-[10rem_1fr] py-3">
@@ -47,12 +51,27 @@ function FichaSocio({ socio, alPagar, alEditar, alCerrar }: Props) {
         ))}
       </dl>
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={alPagar} className={botonRojo}>
-          Registrar pago
-        </button>
-        <button type="button" onClick={alEditar} className={boton}>
-          Editar
-        </button>
+        {socio.baja ? (
+          <button type="button" onClick={alCambiarBaja} className={botonRojo}>
+            Reactivar
+          </button>
+        ) : (
+          <>
+            <button type="button" onClick={alPagar} className={botonRojo}>
+              Registrar pago
+            </button>
+            <button type="button" onClick={alEditar} className={boton}>
+              Editar
+            </button>
+            <button type="button" onClick={alCambiarBaja} className={`${boton} ml-auto`}>
+              Dar de baja
+            </button>
+          </>
+        )}
+      </div>
+      <h3 className="mt-7 text-lg font-bold">Historial de pagos</h3>
+      <div className="max-h-64 overflow-y-auto">
+        <HistorialPagos numero={socio.numero} />
       </div>
     </article>
   )

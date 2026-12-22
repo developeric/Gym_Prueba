@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { hoy } from '../../lib/fechas'
 import { horaActual } from '../../lib/horario'
 import type { Medio } from '../caja/datos'
-import { guardarSocios, useSocios } from './almacen'
+import { guardarSocios, useTodosLosSocios } from './almacen'
 import { precios, registrarPago } from './cuotas'
 import type { Socio } from './tipos'
 
@@ -64,7 +64,7 @@ const horaDeEjemplo = (numero: number) => `${String(8 + ((numero * 7) % 13)).pad
 /** Los cobros anotados, más el último pago de quienes no tienen anotación (ejemplos e importados). */
 export function usePagos(): Required<Pago>[] {
   const anotados = useSyncExternalStore(suscribir, () => pagos)
-  const socios = useSocios()
+  const socios = useTodosLosSocios()
   const otros: Pago[] = socios
     .filter((s) => s.ultimoPago && !anotados.some((p) => p.numero === s.numero && p.fecha === s.ultimoPago))
     .map((s) => ({ numero: s.numero, fecha: s.ultimoPago, monto: precios[s.plan] }))

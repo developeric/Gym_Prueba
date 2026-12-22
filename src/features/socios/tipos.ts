@@ -12,4 +12,6 @@ export interface Socio {
   ultimoPago: string
   /** AAAA-MM-DD; sin dato en los anteriores. */
   alta?: string
+  /** AAAA-MM-DD en que se dio de baja; sin dato si está activo. */
+  baja?: string
 }

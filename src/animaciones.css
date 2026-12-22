@@ -12,6 +12,28 @@
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Reordenar una lista: solo se mueven las filas. */
+:root[data-transicion='mover']::view-transition-old(root) {
+  display: none;
+}
+:root[data-transicion='mover']::view-transition-new(root) {
+  animation: none;
+}
+:root[data-transicion='mover']::view-transition-group(*) {
+  animation-duration: 0.5s;
+}
+
+/* La casilla salta al tildarla. */
+.tilde:checked {
+  animation: tildar 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes tildar {
+  40% {
+    scale: 1.45;
+  }
+}
+
 @keyframes salir {
   to {
     opacity: 0;

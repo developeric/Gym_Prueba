@@ -16,13 +16,22 @@ function suscribir(avisar: () => void) {
   }
 }
 
-/** Aplica un cambio de pantalla con desenfoque y fundido, si están activadas. */
-export function conTransicion(cambio: () => void): void {
+/**
+ * Aplica un cambio de pantalla con desenfoque y fundido, si están activadas.
+ * Con `soloMover`, los elementos se deslizan a su lugar sin desenfocar la pantalla.
+ */
+export function conTransicion(cambio: () => void, soloMover = false): void {
   if (!hayAnimaciones() || !('startViewTransition' in document)) {
     cambio()
     return
   }
-  document.startViewTransition(() => flushSync(cambio))
+  const raiz = document.documentElement
+  if (soloMover) raiz.dataset.transicion = 'mover'
+  const transicion = document.startViewTransition(() => flushSync(cambio))
+  const limpiar = () => {
+    delete raiz.dataset.transicion
+  }
+  transicion.finished.then(limpiar, limpiar)
 }
 
 export function useAnimaciones(): { activas: boolean; alternar: () => void } {

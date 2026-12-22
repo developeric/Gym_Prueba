@@ -23,15 +23,13 @@
 - [x] Planes Diario (pase), 3 días y 6 días; alta de cliente con nombre, teléfono y plan (recepción y dueño); registro de pagos
 - [x] Clases sin cupo por día (anotan socio y recepción) y rutinas por cliente con figura 3D simple
 - [x] Caja: ingresos y egresos, medio de pago y cierre con conteo. Reportes del dueño con Excel y detalle por mes y semana (hora y medio de pago en todos los movimientos)
+- [x] Baja y reactivación de clientes, historial de pagos, "Mi cuota" del socio y asistencia del profesor
 
 ## Pendiente
 
 ### Diseño funcional
-- [ ] Socios y cuotas: dar de baja socios y ver el historial de pagos
 - [ ] Definir la meta mensual real (hoy $2.400.000 de ejemplo)
-- [ ] Confirmar el horario (se supuso sábado desde las 12)
-- [ ] Cargar los enlaces reales de WhatsApp, Instagram y ubicación
-- [ ] Asistencia del profesor: quién asistió a cada clase
+- [ ] Cargar el enlace de la ubicación (WhatsApp e Instagram ya están)
 - [ ] Clases: cargar el horario y los profesores reales
 - [ ] Rutinas: imágenes, GIFs o videos de cada ejercicio (más adelante)
 - [ ] Caja y reportes: cargar el historial real (hoy los meses anteriores y la semana de asistencia son de ejemplo)

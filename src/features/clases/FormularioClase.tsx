@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import Dialogo from '../../components/Dialogo'
 import { boton, botonRojo, campo } from '../../components/estilos'
+import { SABADO } from '../../lib/horario'
 import { dias } from '../../lib/semana'
 import { agregarClase } from './almacen'
 
@@ -36,8 +37,8 @@ function FormularioClase({ diaInicial, alCerrar }: { diaInicial: number; alCerra
           </select>
         </label>
         <label className="flex flex-col gap-1 text-sm text-gris">
-          Hora{dia === 5 ? ' (los sábados, a la tarde)' : ''}
-          <input name="hora" type="time" required min={dia === 5 ? '12:00' : undefined} className={campo} />
+          Hora{dia === 5 ? ' (los sábados, de 13 a 22)' : ''}
+          <input name="hora" type="time" required min={dia === 5 ? `${SABADO.abre}:00` : undefined} max={dia === 5 ? `${SABADO.cierra}:00` : undefined} className={campo} />
         </label>
         <div className="flex justify-end gap-3">
           <button type="button" onClick={alCerrar} className={boton}>

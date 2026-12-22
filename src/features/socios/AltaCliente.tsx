@@ -1,4 +1,4 @@
-import { guardarSocios, siguienteNumero, useSocios } from './almacen'
+import { guardarSocios, siguienteNumero, useTodosLosSocios } from './almacen'
 import FormularioSocio from './FormularioSocio'
 import { cobrar } from './pagos'
 import type { Socio } from './tipos'
@@ -9,7 +9,7 @@ interface Props {
 }
 
 function AltaCliente({ alCrear, alCerrar }: Props) {
-  const socios = useSocios()
+  const socios = useTodosLosSocios()
 
   return (
     <FormularioSocio

@@ -1,10 +1,10 @@
 import type { Indicador } from '../../components/Indicadores'
 import type { Fila } from '../../components/Lista'
 import { pesos } from '../../lib/formato'
-import { PROFESOR_DEMO } from '../clases/datos'
+import { PROFESOR_DEMO, SOCIO_DEMO } from '../clases/datos'
 import { filasDeVencimientos } from '../panel/datos'
 import type { Rol } from '../navegacion/menu'
-import { resumen } from '../socios/cuotas'
+import { estadoDe, resumen, textoVencimiento } from '../socios/cuotas'
 import type { Pago } from '../socios/pagos'
 import type { Socio } from '../socios/tipos'
 
@@ -13,7 +13,7 @@ export interface Inicio {
   listas: { titulo: string; filas: Fila[]; vacio: string }[]
 }
 
-// Los indicadores del socio son datos de ejemplo.
+// Las asistencias del socio son un dato de ejemplo.
 export function inicioDe(rol: Exclude<Rol, 'dueno'>, socios: Socio[], pagos: Pago[], ingresos: number, clasesDeHoy: (Fila & { hora: string; nombre: string; profesor: string })[]): Inicio {
   if (rol === 'recepcion') {
     const r = resumen(socios, pagos)
@@ -41,9 +41,10 @@ export function inicioDe(rol: Exclude<Rol, 'dueno'>, socios: Socio[], pagos: Pag
       listas: [{ titulo: 'Mis clases de hoy', filas: mias, vacio: 'Hoy no tienes clases.' }],
     }
   }
+  const socio = socios.find((s) => s.numero === SOCIO_DEMO)
   return {
     indicadores: [
-      { nombre: 'Mi cuota', valor: 'Al día', detalle: 'Vence el 12 de enero' },
+      { nombre: 'Mi cuota', valor: socio ? estadoDe(socio) : '—', detalle: socio ? textoVencimiento(socio) : 'Cliente dado de baja' },
       { nombre: 'Asistencias del mes', valor: '11', detalle: 'La última, el viernes' },
     ],
     listas: [{ titulo: 'Clases disponibles hoy', filas: clasesDeHoy, vacio: 'Hoy no hay clases.' }],

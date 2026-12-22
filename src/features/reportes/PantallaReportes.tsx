@@ -5,7 +5,7 @@ import { aTexto, hoy } from '../../lib/fechas'
 import { pesos } from '../../lib/formato'
 import { useIngresos } from '../asistencia/almacen'
 import { useLineas } from '../caja/almacen'
-import { useSocios } from '../socios/almacen'
+import { useSocios, useTodosLosSocios } from '../socios/almacen'
 import { estadoDe } from '../socios/cuotas'
 import { planes } from '../socios/tipos'
 import Barras from './Barras'
@@ -23,6 +23,7 @@ function PantallaReportes() {
   const [semana, setSemana] = useState(0)
   const registradas = useLineas()
   const socios = useSocios()
+  const todos = useTodosLosSocios()
   const ingresos = useIngresos()
 
   const lineas = [...registradas, ...historial.lineas].sort((a, b) => `${b.fecha} ${b.hora}`.localeCompare(`${a.fecha} ${a.hora}`))
@@ -53,7 +54,7 @@ function PantallaReportes() {
     etiqueta: p,
     valor: elegido === EN_CURSO ? socios.filter((s) => s.plan === p).length : planesAnteriores[elegido][i],
   }))
-  const altas = socios.filter((s) => s.alta?.startsWith(mes.clave)).length
+  const altas = todos.filter((s) => s.alta?.startsWith(mes.clave)).length
   const vencidos = socios.filter((s) => estadoDe(s) === 'Vencida').length
   const nombreTramo = semana === 0 ? mes.largo : `${mes.largo} · días ${tramo.desde} a ${tramo.hasta}`
 

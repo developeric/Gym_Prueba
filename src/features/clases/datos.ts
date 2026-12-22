@@ -25,7 +25,7 @@ const semana: [string, string, string][] = [
   ['20:00', 'Cross', 'Vera Luna'],
 ]
 
-// Horario de ejemplo. El sábado solo hay clases a la tarde.
+// Horario de ejemplo. El sábado se abre de 13 a 22.
 export const clasesDeEjemplo: Clase[] = [0, 1, 2, 3, 4, 5].flatMap((dia) =>
   semana
     .filter(([hora]) => dia < 5 || hora === '15:00' || hora === '18:00')

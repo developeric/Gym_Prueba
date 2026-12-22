@@ -11,7 +11,7 @@ interface Props {
 }
 
 function FilaSocio({ socio, compacta, elegido, alElegir }: Props) {
-  const estado = estadoDe(socio)
+  const estado = socio.baja ? 'Inactivo' : estadoDe(socio)
   const colorEstado = estado === 'Vencida' ? 'font-bold text-alerta' : 'text-gris'
 
   return (

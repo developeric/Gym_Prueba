@@ -65,6 +65,12 @@ export function siguienteNumero(lista: Socio[]): number {
   return Math.max(0, ...lista.map((s) => s.numero)) + 1
 }
 
-export function useSocios(): Socio[] {
+/** Incluye los dados de baja: para nombres de pagos anteriores, numeración y Excel. */
+export function useTodosLosSocios(): Socio[] {
   return useSyncExternalStore(suscribir, () => socios)
+}
+
+/** Solo los activos. */
+export function useSocios(): Socio[] {
+  return useTodosLosSocios().filter((s) => !s.baja)
 }

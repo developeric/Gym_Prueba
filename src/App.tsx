@@ -3,6 +3,8 @@ import PantallaAsistencia from './features/asistencia/PantallaAsistencia'
 import SeccionClases from './features/clases/SeccionClases'
 import MiRutina from './features/rutinas/MiRutina'
 import SeccionCaja from './features/caja/SeccionCaja'
+import AsistenciaClases from './features/asistencia/AsistenciaClases'
+import MiCuota from './features/socios/MiCuota'
 import BarraLateral from './components/BarraLateral'
 import BotonAnimaciones from './components/BotonAnimaciones'
 import BotonContacto from './components/BotonContacto'
@@ -43,6 +45,10 @@ function App() {
             <PantallaSocios />
           ) : seccion.id === 'asistencia' && rol !== 'profesor' ? (
             <PantallaAsistencia />
+          ) : seccion.id === 'asistencia' ? (
+            <AsistenciaClases />
+          ) : seccion.id === 'cuota' ? (
+            <MiCuota />
           ) : seccion.id === 'caja' ? (
             <SeccionCaja key={rol} rol={rol} />
           ) : seccion.id === 'clases' ? (
