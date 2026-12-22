@@ -28,7 +28,10 @@ Se usa tanto en el mostrador (rápido, con interrupciones) como en tareas de adm
 - React 19, TypeScript, Vite, Tailwind CSS 4.
 - Todavía no hay backend: los datos son de prueba y van separados de los componentes.
 - Interfaz en español.
-- Sin decidir: moneda, planes y precios, y qué puede ver cada rol en detalle.
+- Planes: Diario $10.000 (pase por el día), 3 días por semana $30.000 y 6 días $50.000 (cuota mensual).
+- Horario: lunes a sábado; el sábado solo a la tarde.
+- Recepción y dueño dan de alta clientes (nombre, teléfono y plan).
+- Sin decidir: meta mensual de cobros y qué puede ver cada rol en detalle.
 
 ## Brand Commitments
 

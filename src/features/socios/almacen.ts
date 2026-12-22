@@ -19,10 +19,19 @@ function esSocio(valor: unknown): valor is Socio {
   )
 }
 
+/** Las listas guardadas con los planes anteriores pasan a "6 días" sin perder socios. */
+function actualizarPlan(valor: unknown): unknown {
+  if (typeof valor !== 'object' || valor === null || !('plan' in valor)) return valor
+  return ['Mensual', 'Trimestral', 'Anual'].includes(String(valor.plan)) ? { ...valor, plan: '6 días' } : valor
+}
+
 function leer(): Socio[] {
   try {
     const datos: unknown = JSON.parse(localStorage.getItem(CLAVE) ?? 'null')
-    if (Array.isArray(datos) && datos.every(esSocio)) return datos
+    if (Array.isArray(datos)) {
+      const lista = datos.map(actualizarPlan)
+      if (lista.every(esSocio)) return lista
+    }
   } catch {
     // Sin almacenamiento o con datos dañados se usan los de ejemplo.
   }

@@ -2,13 +2,16 @@ import Indicadores from '../../components/Indicadores'
 import Lista from '../../components/Lista'
 import Panel from '../../components/Panel'
 import { pesos } from '../../lib/formato'
+import { useIngresosDeHoy } from '../asistencia/almacen'
 import { useSocios } from '../socios/almacen'
 import { resumen } from '../socios/cuotas'
-import { asistencia, clasesDeHoy, filasDeVencimientos } from './datos'
+import { usePagos } from '../socios/pagos'
+import { clasesDeHoy, filasDeVencimientos } from './datos'
 import MetaDelMes from './MetaDelMes'
 
 function PanelDueno() {
-  const r = resumen(useSocios())
+  const r = resumen(useSocios(), usePagos())
+  const deHoy = useIngresosDeHoy()
 
   return (
     <div className="entrada flex flex-col gap-5">
@@ -16,7 +19,7 @@ function PanelDueno() {
       <Indicadores
         datos={[
           { nombre: 'Socios activos', valor: String(r.activos), detalle: `de ${r.registrados} registrados` },
-          { nombre: 'Ingresos hoy', valor: String(asistencia.ingresos), detalle: `${asistencia.adentro} adentro ahora` },
+          { nombre: 'Ingresos hoy', valor: String(deHoy.length), detalle: 'Desde la medianoche' },
           { nombre: 'Cuotas vencidas', valor: String(r.vencidos), detalle: `${pesos(r.pendiente)} pendientes`, alerta: true },
         ]}
       />

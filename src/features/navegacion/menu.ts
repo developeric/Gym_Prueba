@@ -21,7 +21,7 @@ export const menus: Record<Rol, Seccion[]> = {
   dueno: [
     { id: 'inicio', nombre: 'Panel general', icono: 'inicio', descripcion: '' },
     { id: 'socios', nombre: 'Socios y cuotas', icono: 'socios', descripcion: 'Altas, planes, pagos y vencimientos.' },
-    { id: 'asistencia', nombre: 'Asistencia', icono: 'asistencia', descripcion: 'Registro de ingresos y plano del local en 3D.' },
+    { id: 'asistencia', nombre: 'Asistencia', icono: 'asistencia', descripcion: 'Registro de ingresos.' },
     { id: 'clases', nombre: 'Clases y rutinas', icono: 'clases', descripcion: 'Turnos, profesores y rutinas con la figura 3D.' },
     { id: 'caja', nombre: 'Caja y reportes', icono: 'caja', descripcion: 'Ingresos, egresos y estadísticas.' },
   ],

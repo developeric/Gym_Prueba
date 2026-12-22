@@ -1,9 +1,10 @@
 import type { Indicador } from '../../components/Indicadores'
 import type { Fila } from '../../components/Lista'
 import { pesos } from '../../lib/formato'
-import { asistencia, clasesDeHoy, filasDeVencimientos } from '../panel/datos'
+import { clasesDeHoy, filasDeVencimientos } from '../panel/datos'
 import type { Rol } from '../navegacion/menu'
 import { resumen } from '../socios/cuotas'
+import type { Pago } from '../socios/pagos'
 import type { Socio } from '../socios/tipos'
 
 export interface Inicio {
@@ -11,14 +12,14 @@ export interface Inicio {
   listas: { titulo: string; filas: Fila[]; vacio: string }[]
 }
 
-// La asistencia, las clases y la vista del socio son datos de ejemplo.
-export function inicioDe(rol: Exclude<Rol, 'dueno'>, socios: Socio[]): Inicio {
+// Las clases y la vista del socio son datos de ejemplo.
+export function inicioDe(rol: Exclude<Rol, 'dueno'>, socios: Socio[], pagos: Pago[], ingresos: number): Inicio {
   if (rol === 'recepcion') {
-    const r = resumen(socios)
+    const r = resumen(socios, pagos)
     return {
       indicadores: [
-        { nombre: 'Adentro ahora', valor: String(asistencia.adentro), detalle: `${asistencia.ingresos} ingresos hoy` },
-        { nombre: 'Cobrado hoy', valor: pesos(r.pagosDeHoy), detalle: `${r.cobrosDeHoy} cobros` },
+        { nombre: 'Ingresos hoy', valor: String(ingresos), detalle: 'Desde la medianoche' },
+        { nombre: 'Cobrado hoy', valor: pesos(r.pagosDeHoy), detalle: r.cobrosDeHoy === 1 ? '1 cobro' : `${r.cobrosDeHoy} cobros` },
         { nombre: 'Cuotas vencidas', valor: String(r.vencidos), detalle: 'Para avisar al ingresar', alerta: true },
       ],
       listas: [

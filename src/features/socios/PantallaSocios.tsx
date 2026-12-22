@@ -3,12 +3,14 @@ import Dialogo from '../../components/Dialogo'
 import { boton, botonRojo } from '../../components/estilos'
 import { conTransicion } from '../../lib/animaciones'
 import { pesos } from '../../lib/formato'
-import { guardarSocios, siguienteNumero, useSocios } from './almacen'
-import { precios, registrarPago } from './cuotas'
+import { guardarSocios, useSocios } from './almacen'
+import AltaCliente from './AltaCliente'
+import { precios } from './cuotas'
 import type { Importacion } from './excel'
 import FichaSocio from './FichaSocio'
 import FormularioSocio from './FormularioSocio'
 import ListaSocios from './ListaSocios'
+import { cobrar } from './pagos'
 import type { Socio } from './tipos'
 
 type Abierto =
@@ -85,7 +87,7 @@ function PantallaSocios() {
           Exportar Excel
         </button>
         <button type="button" onClick={() => setAbierto({ tipo: 'nuevo' })} className={botonRojo}>
-          Nuevo socio
+          Nuevo cliente
         </button>
       </div>
 
@@ -102,15 +104,23 @@ function PantallaSocios() {
         )}
       </div>
 
-      {(abierto?.tipo === 'nuevo' || abierto?.tipo === 'editar') && (
-        <FormularioSocio
-          socio={abierto.tipo === 'editar' ? (socio ?? null) : null}
-          numero={abierto.tipo === 'editar' && socio ? socio.numero : siguienteNumero(socios)}
+      {abierto?.tipo === 'nuevo' && (
+        <AltaCliente
           alCerrar={cerrar}
-          alGuardar={(nuevo) => {
+          alCrear={(nuevo, guardado) => {
             setElegido(nuevo.numero)
-            guardar([nuevo], `Se guardó a ${nuevo.nombre}.`)
+            setAviso(guardado ? `Se creó a ${nuevo.nombre}.` : 'No se pudo guardar en este equipo: se perderá al recargar.')
+            cerrar()
           }}
+        />
+      )}
+
+      {abierto?.tipo === 'editar' && socio && (
+        <FormularioSocio
+          socio={socio}
+          numero={socio.numero}
+          alCerrar={cerrar}
+          alGuardar={(cambiado) => guardar([cambiado], `Se guardó a ${cambiado.nombre}.`)}
         />
       )}
 
@@ -123,7 +133,10 @@ function PantallaSocios() {
             <button type="button" onClick={cerrar} className={boton}>
               Cancelar
             </button>
-            <button type="button" onClick={() => guardar([registrarPago(socio)], `Pago de ${socio.nombre} registrado.`)} className={botonRojo}>
+            <button type="button" onClick={() => {
+                setAviso(cobrar(socio) ? `Pago de ${socio.nombre} registrado.` : 'No se pudo guardar el pago en este equipo.')
+                cerrar()
+              }} className={botonRojo}>
               Confirmar pago
             </button>
           </div>

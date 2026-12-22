@@ -1,4 +1,4 @@
-export const planes = ['Mensual', 'Trimestral', 'Anual'] as const
+export const planes = ['Diario', '3 días', '6 días'] as const
 export type Plan = (typeof planes)[number]
 
 export interface Socio {

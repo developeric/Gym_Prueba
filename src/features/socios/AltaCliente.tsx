@@ -1,0 +1,28 @@
+import { guardarSocios, siguienteNumero, useSocios } from './almacen'
+import FormularioSocio from './FormularioSocio'
+import { cobrar } from './pagos'
+import type { Socio } from './tipos'
+
+interface Props {
+  alCrear: (socio: Socio, guardado: boolean) => void
+  alCerrar: () => void
+}
+
+function AltaCliente({ alCrear, alCerrar }: Props) {
+  const socios = useSocios()
+
+  return (
+    <FormularioSocio
+      socio={null}
+      numero={siguienteNumero(socios)}
+      alCerrar={alCerrar}
+      alGuardar={(socio, cobrarAhora) => {
+        const creado = guardarSocios([socio])
+        const cobrado = cobrarAhora ? cobrar(socio) : true
+        alCrear(socio, creado && cobrado)
+      }}
+    />
+  )
+}
+
+export default AltaCliente

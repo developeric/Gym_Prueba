@@ -14,6 +14,8 @@ export interface Importacion {
   errores: string[]
 }
 
+const sinTildes = (texto: string) => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+
 /** Las celdas de fecha llegan en UTC; también se acepta texto DD/MM/AAAA. */
 function leerFecha(celda: unknown): string | null {
   if (celda instanceof Date) return celda.toISOString().slice(0, 10)
@@ -65,7 +67,7 @@ export async function leerExcel(archivo: File, actuales: Socio[]): Promise<Impor
     const escrito = texto('Número')
     const numero = escrito ? Number(escrito) : libre
     const nombre = texto('Nombre')
-    const plan = planes.find((p) => p.toLowerCase() === texto('Plan').toLowerCase())
+    const plan = planes.find((p) => sinTildes(p) === sinTildes(texto('Plan')))
     const vencimiento = leerFecha(celda('Vencimiento'))
     const rechazar = (motivo: string) => errores.push(`Fila ${i + 2}: ${motivo}.`)
 

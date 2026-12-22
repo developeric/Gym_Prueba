@@ -17,7 +17,7 @@ function FichaSocio({ socio, alPagar, alEditar, alCerrar }: Props) {
     ['Número', String(socio.numero).padStart(4, '0')],
     ['Teléfono', socio.telefono || 'Sin teléfono'],
     ['Plan', `${socio.plan} · ${pesos(precios[socio.plan])}`],
-    ['Vencimiento', fechaCorta(socio.vencimiento)],
+    ['Vencimiento', socio.plan === 'Diario' ? 'Solo el día que paga' : fechaCorta(socio.vencimiento)],
     ['Último pago', socio.ultimoPago ? fechaCorta(socio.ultimoPago) : 'Sin pagos'],
   ]
 

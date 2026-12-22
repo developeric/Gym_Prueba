@@ -2,12 +2,13 @@ import { lazy, Suspense } from 'react'
 import { pesos } from '../../lib/formato'
 import { useSocios } from '../socios/almacen'
 import { resumen } from '../socios/cuotas'
+import { usePagos } from '../socios/pagos'
 import { metaDelMes as meta } from './datos'
 
 const Mancuerna3D = lazy(() => import('./Mancuerna3D'))
 
 function MetaDelMes() {
-  const actual = resumen(useSocios()).pagosDelMes
+  const actual = resumen(useSocios(), usePagos()).pagosDelMes
   const avance = Math.round((actual / meta) * 100)
 
   return (

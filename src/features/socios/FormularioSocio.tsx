@@ -1,34 +1,44 @@
-import type { FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import Dialogo from '../../components/Dialogo'
 import { boton, botonRojo, campo } from '../../components/estilos'
 import { diasDesdeHoy } from '../../lib/fechas'
-import { planes, type Socio } from './tipos'
+import { pesos } from '../../lib/formato'
+import { precios } from './cuotas'
+import { planes, type Plan, type Socio } from './tipos'
 
 interface Props {
   socio: Socio | null
   numero: number
-  alGuardar: (socio: Socio) => void
+  alGuardar: (socio: Socio, cobrarAhora: boolean) => void
   alCerrar: () => void
 }
 
+/** Alta con nombre, teléfono y plan; al editar se puede corregir además el vencimiento. */
 function FormularioSocio({ socio, numero, alGuardar, alCerrar }: Props) {
+  const [plan, setPlan] = useState<Plan>(socio?.plan ?? '6 días')
+
   const enviar = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const datos = new FormData(e.currentTarget)
     const nombre = String(datos.get('nombre')).trim()
     if (!nombre) return
-    alGuardar({
-      numero,
-      nombre,
-      telefono: String(datos.get('telefono')).trim(),
-      plan: planes.find((p) => p === datos.get('plan')) ?? 'Mensual',
-      vencimiento: String(datos.get('vencimiento')),
-      ultimoPago: socio?.ultimoPago ?? '',
-    })
+    const boton = (e.nativeEvent as SubmitEvent).submitter
+    alGuardar(
+      {
+        numero,
+        nombre,
+        telefono: String(datos.get('telefono')).trim(),
+        plan,
+        // Sin pagar todavía, queda con fecha de ayer.
+        vencimiento: socio ? String(datos.get('vencimiento')) : diasDesdeHoy(-1),
+        ultimoPago: socio?.ultimoPago ?? '',
+      },
+      boton?.getAttribute('value') === 'cobrar',
+    )
   }
 
   return (
-    <Dialogo titulo={socio ? `Editar socio N.º ${numero}` : 'Nuevo socio'} alCerrar={alCerrar}>
+    <Dialogo titulo={socio ? `Editar cliente N.º ${numero}` : `Nuevo cliente N.º ${numero}`} alCerrar={alCerrar}>
       <form onSubmit={enviar} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1 text-sm text-gris">
           Nombre y apellido
@@ -36,27 +46,42 @@ function FormularioSocio({ socio, numero, alGuardar, alCerrar }: Props) {
         </label>
         <label className="flex flex-col gap-1 text-sm text-gris">
           Teléfono
-          <input name="telefono" type="tel" defaultValue={socio?.telefono} className={campo} />
+          <input name="telefono" type="tel" required defaultValue={socio?.telefono} className={campo} />
         </label>
         <label className="flex flex-col gap-1 text-sm text-gris">
           Plan
-          <select name="plan" defaultValue={socio?.plan ?? 'Mensual'} className={campo}>
+          <select value={plan} onChange={(e) => setPlan(planes.find((p) => p === e.target.value) ?? plan)} className={campo}>
             {planes.map((p) => (
-              <option key={p}>{p}</option>
+              <option key={p} value={p}>
+                {p === 'Diario' ? 'Diario (pase por el día)' : `${p} por semana`} · {pesos(precios[p])}
+              </option>
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-sm text-gris">
-          Vencimiento de la cuota
-          <input name="vencimiento" type="date" required defaultValue={socio?.vencimiento ?? diasDesdeHoy(0)} className={campo} />
-        </label>
-        <div className="flex justify-end gap-3">
+        {socio && (
+          <label className="flex flex-col gap-1 text-sm text-gris">
+            Vencimiento de la cuota
+            <input name="vencimiento" type="date" required defaultValue={socio.vencimiento} className={campo} />
+          </label>
+        )}
+        <div className="flex flex-wrap justify-end gap-3">
           <button type="button" onClick={alCerrar} className={boton}>
             Cancelar
           </button>
-          <button type="submit" className={botonRojo}>
-            Guardar socio
-          </button>
+          {socio ? (
+            <button type="submit" className={botonRojo}>
+              Guardar cambios
+            </button>
+          ) : (
+            <>
+              <button type="submit" value="cobrar" className={botonRojo}>
+                Crear y cobrar {pesos(precios[plan])}
+              </button>
+              <button type="submit" value="sin-cobrar" className={boton}>
+                Crear sin cobrar
+              </button>
+            </>
+          )}
         </div>
       </form>
     </Dialogo>

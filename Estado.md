@@ -19,13 +19,17 @@
 - [x] Socios ("Lista y ficha"): 40 de ejemplo, búsqueda, filtros, alta, edición, cobro e importar/exportar Excel
 - [x] Lista en grande en dos columnas, 10 por página; la ficha se abre a la derecha al elegir un socio
 - [x] Panel calculado desde la lista de socios; botón + de contacto en todas las pantallas
+- [x] Asistencia: ingreso desde recepción y modo autoservicio, aviso de cuota vencida con cobro, sin límite de tiempo
+- [x] Planes Diario (pase), 3 días y 6 días; alta de cliente con nombre, teléfono y plan (recepción y dueño); registro de pagos
 
 ## Pendiente
 
 ### Diseño funcional
-- [ ] Socios y cuotas: definir planes y precios reales (los actuales son de ejemplo), dar de baja socios e historial de pagos
+- [ ] Socios y cuotas: dar de baja socios y ver el historial de pagos
+- [ ] Definir la meta mensual real (hoy $2.400.000 de ejemplo)
+- [ ] Confirmar el horario (se supuso sábado desde las 12)
 - [ ] Cargar los enlaces reales de WhatsApp, Instagram y ubicación
-- [ ] Asistencia (registro de ingresos)
+- [ ] Asistencia del profesor: quién asistió a cada clase (junto con Clases)
 - [ ] Clases y rutinas (turnos, profesores, rutinas)
 - [ ] Caja y reportes (ingresos, egresos, estadísticas)
 
