@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import type { Socio } from '../socios/tipos'
-import { registrarIngreso } from './almacen'
-import { avisoDe, type Aviso } from './aviso'
+import { registrarIngresoPorDni, type Resultado } from './almacen'
+import type { Aviso } from './aviso'
 
 const teclas = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Borrar', '0', 'OK']
 const ESPERA = 5000
 const textos: Record<Exclude<Aviso, null>, string> = {
   vencida: 'Tu cuota está vencida. Pasa por recepción.',
-  'sin-pase': 'No tienes pase para hoy. Pasa por recepción.',
+  'sin-pase': 'No tienes pase vigente. Pasa por recepción.',
   'sin-dias': 'Ya usaste tus 3 días de esta semana. Pasa por recepción.',
 }
 
@@ -17,12 +16,21 @@ interface Mensaje {
   alerta?: boolean
 }
 
-const inicial: Mensaje = { titulo: 'Hola, marca tu número', detalle: 'Y presiona OK para ingresar.' }
+const inicial: Mensaje = { titulo: 'Hola, marca tu DNI', detalle: 'Y presiona OK para ingresar.' }
 
-/** Pantalla completa para que cada socio registre su ingreso. */
-function Autoservicio({ socios, alSalir }: { socios: Socio[]; alSalir: () => void }) {
+function mensajeDe({ nombre, nuevo, registrado, aviso }: Resultado): Mensaje {
+  // En una pantalla pública se muestra solo el primer nombre.
+  const titulo = `Hola, ${nombre}`
+  if (registrado === false && aviso) return { titulo, detalle: `${textos[aviso]} Tu ingreso no se registró.`, alerta: true }
+  const detalle = aviso ? textos[aviso] : nuevo ? 'Ingreso registrado. ¡Buen entrenamiento!' : 'Tu ingreso ya estaba registrado.'
+  return { titulo, detalle, alerta: aviso !== null }
+}
+
+/** Pantalla completa para que cada socio registre su ingreso con el DNI. */
+function Autoservicio({ alSalir }: { alSalir: () => void }) {
   const dialogo = useRef<HTMLDialogElement>(null)
-  const [numero, setNumero] = useState('')
+  const [dni, setDni] = useState('')
+  const [enviando, setEnviando] = useState(false)
   const [mensaje, setMensaje] = useState(inicial)
 
   useEffect(() => {
@@ -35,28 +43,21 @@ function Autoservicio({ socios, alSalir }: { socios: Socio[]; alSalir: () => voi
     return () => window.clearTimeout(reloj)
   }, [mensaje])
 
-  const confirmar = () => {
-    if (!numero) return
-    const socio = socios.find((s) => s.numero === Number(numero))
-    setNumero('')
-    if (!socio) {
-      setMensaje({ titulo: 'No encontramos ese número', detalle: 'Revísalo o consulta en recepción.', alerta: true })
-      return
-    }
-    const nuevo = registrarIngreso(socio.numero)
-    const aviso = avisoDe(socio)
-    // En una pantalla pública se muestra solo el primer nombre.
-    setMensaje({
-      titulo: `Hola, ${socio.nombre.split(' ')[0]}`,
-      detalle: aviso ? textos[aviso] : nuevo ? 'Ingreso registrado. ¡Buen entrenamiento!' : 'Tu ingreso ya estaba registrado.',
-      alerta: aviso !== null,
-    })
+  const confirmar = async () => {
+    if (!dni || enviando) return
+    setEnviando(true)
+    setDni('')
+    const respuesta = await registrarIngresoPorDni(dni)
+    setEnviando(false)
+    if ('error' in respuesta) setMensaje({ titulo: 'No se pudo registrar', detalle: 'Avisa en recepción.', alerta: true })
+    else if (!respuesta.resultado) setMensaje({ titulo: 'No encontramos ese DNI', detalle: 'Revísalo o consulta en recepción.', alerta: true })
+    else setMensaje(mensajeDe(respuesta.resultado))
   }
 
   const pulsar = (tecla: string) => {
-    if (tecla === 'OK') return confirmar()
+    if (tecla === 'OK') return void confirmar()
     setMensaje(inicial)
-    setNumero((actual) => (tecla === 'Borrar' ? actual.slice(0, -1) : (actual + tecla).slice(0, 6)))
+    setDni((actual) => (tecla === 'Borrar' ? actual.slice(0, -1) : (actual + tecla).slice(0, 9)))
   }
 
   const alTeclear = (e: KeyboardEvent) => {
@@ -85,8 +86,8 @@ function Autoservicio({ socios, alSalir }: { socios: Socio[]; alSalir: () => voi
             <h2 className="text-4xl leading-tight lg:text-6xl font-extrabold">{mensaje.titulo}</h2>
             <p className={`mt-5 text-2xl ${mensaje.alerta ? 'font-bold text-alerta' : 'text-gris'}`}>{mensaje.detalle}</p>
           </div>
-          <output aria-label="Número marcado" className="mt-5 block h-22 max-w-sm sm:mt-8 rounded-2xl border border-linea bg-superficie px-6 py-4 text-5xl">
-            {numero}
+          <output aria-label="DNI marcado" className="mt-5 block h-22 max-w-sm sm:mt-8 rounded-2xl border border-linea bg-superficie px-6 py-4 text-5xl">
+            {dni}
           </output>
         </div>
         <div className="grid grid-cols-[repeat(3,minmax(0,7rem))] justify-center gap-3 sm:gap-4">

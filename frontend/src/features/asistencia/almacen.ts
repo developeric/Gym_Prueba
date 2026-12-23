@@ -1,48 +1,38 @@
-import { useSyncExternalStore } from 'react'
+import { crearAlmacenRemoto, todasLasFilas } from '../../lib/almacenRemoto'
 import { aTexto, hoy } from '../../lib/fechas'
+import { supabase } from '../../lib/supabase'
+import type { Aviso } from './aviso'
 
 export interface Ingreso {
   numero: number
+  /** Día del gimnasio, AAAA-MM-DD. */
+  fecha: string
   /** Momento del ingreso en milisegundos. */
   momento: number
 }
 
-// Provisorio: los ingresos viven en el navegador hasta que exista Supabase.
-const CLAVE = 'ingresos'
-const avisos = new Set<() => void>()
-
-// Ejemplo inicial: [número de socio, hace cuántos minutos].
-const muestra: [number, number][] = [
-  [3, 8], [2, 15], [6, 30], [7, 46], [8, 59], [9, 72], [11, 85], [14, 110], [15, 130], [17, 155], [18, 190], [21, 220],
-]
-
-function esIngreso(valor: unknown): valor is Ingreso {
-  if (typeof valor !== 'object' || valor === null) return false
-  const i = valor as Record<string, unknown>
-  return typeof i.numero === 'number' && typeof i.momento === 'number'
-}
-
-function leer(): Ingreso[] {
-  try {
-    const datos: unknown = JSON.parse(localStorage.getItem(CLAVE) ?? 'null')
-    if (Array.isArray(datos) && datos.every(esIngreso)) return datos
-  } catch {
-    // Sin almacenamiento o con datos dañados se usan los de ejemplo.
-  }
-  return muestra.map(([numero, minutos]) => ({ numero, momento: Date.now() - minutos * 60_000 }))
-}
+const almacen = crearAlmacenRemoto<Ingreso>()
 
 /** Del más reciente al más antiguo. */
-let ingresos = leer()
+let ultimos: Ingreso[] = []
 
-function suscribir(avisar: () => void) {
-  avisos.add(avisar)
-  return () => {
-    avisos.delete(avisar)
-  }
+export function cargarIngresos(): Promise<void> {
+  return almacen.cargar(async () => {
+    const filas = await todasLasFilas<{ socio_numero: number; fecha: string; momento: string }>((desde, hasta) =>
+      supabase.from('ingresos').select('socio_numero, fecha, momento').order('momento', { ascending: false }).order('socio_numero').range(desde, hasta),
+    )
+    ultimos = filas.map((f) => ({ numero: f.socio_numero, fecha: f.fecha, momento: Date.parse(f.momento) }))
+    return ultimos
+  })
 }
 
-const diaDe = (ingreso: Ingreso) => aTexto(new Date(ingreso.momento))
+export function vaciarIngresos(): void {
+  ultimos = []
+  almacen.vaciar()
+}
+
+/** Si falla, quedan los que había. */
+export const refrescarIngresos = () => cargarIngresos().catch(() => {})
 
 /** Lunes de la semana actual. */
 function inicioDeSemana(): string {
@@ -54,27 +44,36 @@ function inicioDeSemana(): string {
 /** Días distintos de esta semana, antes de hoy, en los que ingresó el socio. */
 export function diasPreviosDeLaSemana(numero: number): number {
   const lunes = inicioDeSemana()
-  const dias = ingresos.filter((i) => i.numero === numero).map(diaDe)
-  return new Set(dias.filter((d) => d >= lunes && d < hoy())).size
+  return ultimos.filter((i) => i.numero === numero && i.fecha >= lunes && i.fecha < hoy()).length
 }
 
-/** Devuelve false si el socio ya ingresó hoy: no se cuenta dos veces. */
-export function registrarIngreso(numero: number): boolean {
-  if (ingresos.some((i) => i.numero === numero && diaDe(i) === hoy())) return false
-  ingresos = [{ numero, momento: Date.now() }, ...ingresos]
-  try {
-    localStorage.setItem(CLAVE, JSON.stringify(ingresos))
-  } catch {
-    // Sin almacenamiento, el registro dura hasta recargar.
-  }
-  avisos.forEach((avisar) => avisar())
-  return true
+export interface Resultado {
+  /** Primer nombre. */
+  nombre: string
+  /** false si ya había ingresado hoy. */
+  nuevo: boolean
+  /** false si el autoservicio no lo anotó por deber. */
+  registrado?: boolean
+  aviso: Aviso
 }
 
-export function useIngresos(): Ingreso[] {
-  return useSyncExternalStore(suscribir, () => ingresos)
+type Respuesta = { resultado: Resultado | null } | { error: string }
+
+async function llamar(funcion: string, datos: Record<string, unknown>): Promise<Respuesta> {
+  const { data, error } = await supabase.rpc(funcion, datos)
+  if (error) return { error: 'No se pudo registrar. Revisa internet y vuelve a probar.' }
+  await refrescarIngresos()
+  return { resultado: data as Resultado | null }
 }
+
+/** Desde recepción. */
+export const registrarIngreso = (numero: number) => llamar('registrar_ingreso', { p_numero: numero })
+
+/** Desde el autoservicio: el resultado es null si nadie tiene ese DNI. */
+export const registrarIngresoPorDni = (dni: string) => llamar('registrar_ingreso_por_dni', { p_dni: dni })
+
+export const useIngresos = almacen.useValor
 
 export function useIngresosDeHoy(): Ingreso[] {
-  return useIngresos().filter((i) => diaDe(i) === hoy())
+  return useIngresos().filter((i) => i.fecha === hoy())
 }

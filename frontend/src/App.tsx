@@ -4,6 +4,8 @@ import SeccionClases from './features/clases/SeccionClases'
 import MiRutina from './features/rutinas/MiRutina'
 import SeccionCaja from './features/caja/SeccionCaja'
 import AsistenciaClases from './features/asistencia/AsistenciaClases'
+import Autoservicio from './features/asistencia/Autoservicio'
+import { ponerAutoservicio, useAutoservicio } from './features/asistencia/modoAutoservicio'
 import MiCuota from './features/socios/MiCuota'
 import BarraInferior from './components/BarraInferior'
 import BotonAjustes from './components/BotonAjustes'
@@ -17,9 +19,9 @@ import { useRuta } from './features/navegacion/useRuta'
 import PanelDueno from './features/panel/PanelDueno'
 import AvisoSesion from './features/sesion/AvisoSesion'
 import PantallaIngreso from './features/sesion/PantallaIngreso'
+import { useDatos } from './features/sesion/useDatos'
 import { useSesion, type Usuario } from './features/sesion/useSesion'
 import PantallaSocios from './features/socios/PantallaSocios'
-import { useDatosDeSocios } from './features/socios/useDatosDeSocios'
 import { fechaDeHoy } from './lib/formato'
 
 function App() {
@@ -33,7 +35,8 @@ function App() {
 
 function Gimnasio({ usuario }: { usuario: Usuario }) {
   const { rol, seccion } = useRuta(usuario.rol)
-  const datos = useDatosDeSocios(usuario.rol)
+  const datos = useDatos(usuario.rol)
+  const autoservicio = useAutoservicio() && usuario.rol !== 'profesor'
 
   useEffect(() => {
     document.title = `${seccion.nombre} · Tu gimnasio`
@@ -83,6 +86,7 @@ function Gimnasio({ usuario }: { usuario: Usuario }) {
       </main>
       <BarraInferior rol={rol} activa={seccion.id} />
       <BotonContacto />
+      {autoservicio && <Autoservicio alSalir={() => ponerAutoservicio(false)} />}
     </div>
   )
 }

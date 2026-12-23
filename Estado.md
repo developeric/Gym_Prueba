@@ -31,7 +31,7 @@ El código está en https://github.com/developeric/Gym_Prueba. Para retomarlo en
 - [x] Estilo "Estudio" (blanco, gris y rojo), modo claro y oscuro, animaciones que se pueden apagar
 - [x] Desplegables con el estilo de la app, ventanas grises y mancuerna de carga
 
-### Funciones (socios y pagos en Supabase; el resto en el navegador)
+### Funciones (socios, pagos e ingresos en Supabase; el resto en el navegador)
 - [x] Cuatro roles: dueño, recepción, profesor y socio (se cambian desde Ajustes, provisorio)
 - [x] Panel del dueño: pagos del mes con mancuerna 3D, socios activos e inactivos, ingresos y vencidas
 - [x] Socios: alta, edición, baja y reactivación, búsqueda, filtros, historial de pagos, importar y exportar Excel
@@ -64,9 +64,11 @@ El código está en https://github.com/developeric/Gym_Prueba. Para retomarlo en
    - [x] SQL de las cuentas de socios (`..._cuentas_de_socios.sql`), probado en local
    - [x] Ese SQL aplicado en Supabase (2026-12-23)
    - [x] Socios y cobros conectados a Supabase, con DNI obligatorio (falta probarlo en el proyecto real)
-   - [ ] Conectar caja, asistencia (autoservicio por DNI), clases y rutinas: hoy siguen en el navegador, con ejemplos
+   - [x] Asistencia conectada: autoservicio por DNI, que sigue abierto al recargar y no registra a quien debe
+   - [x] `..._autoservicio_no_registra_vencidos.sql` aplicada en Supabase (2026-12-23)
+   - [ ] Conectar caja, clases y rutinas: hoy siguen en el navegador, con ejemplos
    - [ ] Entrada del socio a su cuota, rutina y clases (hoy su cuenta no tiene acceso)
-   - [ ] Clave para salir del autoservicio
+   - [x] Del autoservicio se sale sin contraseña (decidido el 2026-12-23)
    - [ ] Función para crear cuentas (personal y socios) y restablecer contraseñas
 3. [ ] Decidir qué pasa con los datos de ejemplo (la base real debería empezar vacía o con los clientes reales)
 4. [ ] Deploy en Vercel
@@ -96,7 +98,6 @@ En Vercel, el directorio raíz del proyecto es `frontend`.
 ### Más adelante
 - [ ] Imágenes, GIFs o videos de cada ejercicio
 - [ ] Corregir o editar una clase creada por error
-- [ ] Proteger con clave la salida del autoservicio (con los usuarios de Supabase)
 - [ ] Modelos 3D: la mancuerna queda como está; el cuerpo de Rutinas usará un modelo anatómico
   - Modelo: BodyParts3D (CC BY 4.0, con crédito "BodyParts3D, © The Database Center for Life Science"), https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
   - Descartado Z-Anatomy: obliga a compartir el código de la app y desde 2027 no permite uso comercial

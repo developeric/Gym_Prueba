@@ -59,10 +59,14 @@ select prueba.igual((select array_agg(numero order by numero) from public.socios
 select prueba.rechaza('insert into public.socios (dni, nombre, plan, vencimiento) values (''30000000'', ''X'', ''Diario'', now())', 'DNI repetido');
 
 select prueba.igual(public.registrar_ingreso_por_dni('30000000') ->> 'aviso', 'vencida', 'aviso de cuota vencida');
-select prueba.igual(public.registrar_ingreso_por_dni('30000000') ->> 'nuevo', 'false', 'no cuenta dos veces el ingreso');
+select prueba.igual(public.registrar_ingreso_por_dni('30000000') ->> 'registrado', 'false', 'autoservicio: vencida no se registra');
+select prueba.igual((select count(*) from public.ingresos), 0::bigint, 'no quedó anotado');
+select prueba.igual(public.registrar_ingreso(1) ->> 'nuevo', 'true', 'recepción sí puede registrarlo');
+select prueba.igual(public.registrar_ingreso(1) ->> 'nuevo', 'false', 'no cuenta dos veces el ingreso');
 select prueba.igual(public.registrar_ingreso_por_dni('30000001') ->> 'aviso', 'sin-pase', 'aviso de pase diario');
 select prueba.igual(public.registrar_ingreso(3) ->> 'aviso', null, 'socio al día, sin aviso');
 select prueba.igual(public.registrar_ingreso_por_dni('99999999'), null, 'DNI desconocido');
+select prueba.igual((select count(*) from public.ingresos), 2::bigint, 'el pase vencido tampoco quedó anotado');
 
 select public.cobrar(1, 'Efectivo');
 select prueba.igual((select vencimiento from public.socios where numero = 1),

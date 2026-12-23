@@ -59,7 +59,7 @@ function SeccionRespaldo() {
       {copia && (
         <div className="rounded-xl border border-rojo p-3">
           <p className="mb-3 text-sm">
-            La copia es del {fechaCorta(copia.fecha)}. Reemplazará los datos guardados en este equipo y no se puede deshacer. Los socios y pagos no cambian: están en Supabase.
+            La copia es del {fechaCorta(copia.fecha)}. Reemplazará los datos guardados en este equipo y no se puede deshacer. Los socios, pagos e ingresos no cambian: están en Supabase.
           </p>
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => setCopia(undefined)} className={boton}>
