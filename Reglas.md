@@ -12,7 +12,8 @@ No adelantar una etapa sin que se pida. Mientras tanto, evitar anchos fijos que 
 
 - TypeScript sin `any`.
 - Componentes funcionales, uno por archivo, en `PascalCase`.
-- Organizar por módulo: `src/features/<modulo>/`; lo compartido en `src/components/` y `src/lib/`.
+- La app va en `frontend/` y lo de Supabase en `backend/`.
+- Organizar por módulo: `frontend/src/features/<modulo>/`; lo compartido en `frontend/src/components/` y `frontend/src/lib/`.
 - Estilos con clases de Tailwind; CSS propio solo si no hay alternativa.
 - Los datos de prueba van separados de los componentes, para reemplazarlos luego por Supabase.
 
@@ -22,7 +23,7 @@ No adelantar una etapa sin que se pida. Mientras tanto, evitar anchos fijos que 
 
 ## Seguridad
 
-- Las claves van en `.env.local` y nunca se suben al repo.
+- Las claves van en `frontend/.env.local` y nunca se suben al repo.
 - En el frontend solo la clave pública (anon/publishable) de Supabase, nunca la `service_role`.
 - Todas las tablas con Row Level Security activado.
 

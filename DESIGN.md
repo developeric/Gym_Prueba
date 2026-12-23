@@ -2,7 +2,7 @@
 
 Premium, claro y espacioso: blanco, grises y rojo, con modelos 3D que se pueden girar.
 
-## Colores (definidos en `src/index.css`)
+## Colores (definidos en `frontend/src/index.css`)
 
 | Token | Valor | Uso |
 |---|---|---|
@@ -31,11 +31,11 @@ Manrope (servida desde la app). Títulos y cifras en 800; texto en 400–500.
 - Componentes compartidos: `Panel`, `Lista`, `Indicadores`, `IconoSeccion`.
 - Iconos SVG propios, trazo 1.8.
 
-## Movimiento (`src/animaciones.css`)
+## Movimiento (`frontend/src/animaciones.css`)
 
 Elegante y rápido (0,2 a 0,4 s), con desenfoque y fundido.
 
-- Cambios de sección, rol y modo: `conTransicion` de `src/lib/animaciones.ts`.
+- Cambios de sección, rol y modo: `conTransicion` de `frontend/src/lib/animaciones.ts`.
 - Bloques y filas en cascada: clases `entrada` y `entrada-filas`; usarlas en cada vista nueva.
 - Todo se apaga con el botón "Animaciones" (arranca apagado si Windows pide reducir movimiento).
 

@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 2026-12-22
+Última actualización: 2026-12-23
 
 ## Primero: cargar los datos (Claude, hazlo antes que nada)
 
@@ -27,6 +27,7 @@ El código está en https://github.com/developeric/Gym_Prueba. Para retomarlo en
 ### Base
 - [x] React 19 + TypeScript + Vite + Tailwind CSS 4, lint con oxlint
 - [x] Documentos del proyecto y skill `impeccable` en `.claude/`
+- [x] Proyecto separado en `frontend/` (la app) y `backend/` (Supabase), con los comandos desde la raíz
 - [x] Estilo "Estudio" (blanco, gris y rojo), modo claro y oscuro, animaciones que se pueden apagar
 
 ### Funciones (datos guardados en el navegador)
@@ -55,7 +56,8 @@ El código está en https://github.com/developeric/Gym_Prueba. Para retomarlo en
 4. [ ] Deploy en Vercel
 5. [ ] PWA instalable
 
-Antes de un deploy o de cambios en la base real hay que pedir confirmación. Las claves van en `.env.local`.
+Antes de un deploy o de cambios en la base real hay que pedir confirmación. Las claves van en `frontend/.env.local`.
+En Vercel, el directorio raíz del proyecto es `frontend`.
 
 ## Falta (no bloquea lo anterior)
 

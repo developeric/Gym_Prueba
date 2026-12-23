@@ -5,6 +5,11 @@ Aplicación web para administrar un gimnasio: socios y cuotas, asistencia, clase
 @Reglas.md
 @Estado.md
 
+## Carpetas
+
+- `frontend/` — la app (React + Vite), con su `package.json`
+- `backend/` — Supabase: tablas y reglas de acceso (no hay servidor propio)
+
 ## Stack
 
 - React 19 + TypeScript + Vite
@@ -14,6 +19,9 @@ Aplicación web para administrar un gimnasio: socios y cuotas, asistencia, clase
 
 ## Comandos
 
+Desde la raíz (llaman a los de `frontend/`):
+
+- `npm install` — instala las dependencias
 - `npm run dev` — servidor de desarrollo
 - `npm run build` — chequeo de tipos y build de producción
 - `npm run lint` — lint

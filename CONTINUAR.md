@@ -37,13 +37,15 @@ leer y un archivo `gimnasio-respaldo-AAAA-MM-DD.json`. En la nueva, **Ajustes �
 | `Estado.md` | Lo hecho, lo que sigue y lo que falta |
 | `Reglas.md` | Cómo trabajar (preguntar antes, mostrar opciones, orden de etapas) |
 | `PRODUCT.md` / `DESIGN.md` | Decisiones del producto y del diseño |
-| `src/features/<modulo>/` | Socios, asistencia, clases, rutinas, caja, reportes, panel, inicio |
-| `src/components/`, `src/lib/` | Lo compartido |
+| `frontend/` | La app |
+| `backend/` | Supabase (todavía vacío) |
+| `frontend/src/features/<modulo>/` | Socios, asistencia, clases, rutinas, caja, reportes, panel, inicio |
+| `frontend/src/components/`, `frontend/src/lib/` | Lo compartido |
 | `.claude/` | Skill `impeccable` (diseño y vistas previas) |
 
 ## 5. Para saber
 
 - No hay usuarios ni contraseñas todavía: el rol se cambia desde el engranaje (**Ajustes**).
 - La vista de socio es la de "Tomás Vega" y la de profesor, la de "Ana Ruiz" (ejemplos).
-- El historial de meses anteriores en Reportes es inventado (`src/features/reportes/datos.ts`).
+- El historial de meses anteriores en Reportes es inventado (`frontend/src/features/reportes/datos.ts`).
 - Blender (modelos 3D) se configura aparte en cada PC; los pasos están en `Estado.md`.
