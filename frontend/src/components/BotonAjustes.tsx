@@ -2,13 +2,15 @@ import { useState } from 'react'
 import { nombresDeRol, type Rol } from '../features/navegacion/menu'
 import { enlace } from '../features/navegacion/useRuta'
 import SeccionRespaldo from '../features/respaldo/SeccionRespaldo'
+import { cerrarSesion } from '../features/sesion/sesion'
+import type { Usuario } from '../features/sesion/useSesion'
 import BotonAnimaciones from './BotonAnimaciones'
 import BotonTema from './BotonTema'
 import Dialogo from './Dialogo'
 import { boton, campo } from './estilos'
 
-/** El engranaje del encabezado: rol (provisorio, hasta que haya usuarios) y animaciones. */
-function BotonAjustes({ rol }: { rol: Rol }) {
+/** El engranaje del encabezado: animaciones, modo y cierre de sesión. */
+function BotonAjustes({ rol, usuario }: { rol: Rol; usuario: Usuario }) {
   const [abierto, setAbierto] = useState(false)
   const cerrar = () => setAbierto(false)
 
@@ -29,26 +31,35 @@ function BotonAjustes({ rol }: { rol: Rol }) {
       {abierto && (
         <Dialogo titulo="Ajustes" alCerrar={cerrar}>
           <div className="flex flex-col items-start gap-4">
-            <label className="flex w-full flex-col gap-1 text-sm text-gris">
-              Ver como
-              <select
-                value={rol}
-                onChange={(e) => {
-                  window.location.hash = enlace(e.target.value as Rol)
-                  cerrar()
-                }}
-                className={campo}
-              >
-                {(Object.keys(nombresDeRol) as Rol[]).map((r) => (
-                  <option key={r} value={r}>
-                    {nombresDeRol[r]}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <p className="font-bold">
+              {usuario.nombre} <span className="font-normal text-gris">· {nombresDeRol[usuario.rol]}</span>
+            </p>
+            {/* Provisorio: el dueño revisa cómo ve la app cada rol. */}
+            {usuario.rol === 'dueno' && (
+              <label className="flex w-full flex-col gap-1 text-sm text-gris">
+                Ver como
+                <select
+                  value={rol}
+                  onChange={(e) => {
+                    window.location.hash = enlace(e.target.value as Rol)
+                    cerrar()
+                  }}
+                  className={campo}
+                >
+                  {(Object.keys(nombresDeRol) as Rol[]).map((r) => (
+                    <option key={r} value={r}>
+                      {nombresDeRol[r]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <BotonAnimaciones />
             <BotonTema conTexto />
             {rol === 'dueno' && <SeccionRespaldo />}
+            <button type="button" onClick={() => void cerrarSesion()} className={boton}>
+              Cerrar sesión
+            </button>
             <button type="button" onClick={cerrar} className={`${boton} self-end`}>
               Listo
             </button>

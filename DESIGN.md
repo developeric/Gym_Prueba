@@ -45,9 +45,13 @@ Elegante y rápido (0,2 a 0,4 s), con desenfoque y fundido.
 - Materiales: acero, goma y rojo. Se gira con el ratón o las flechas; respeta "reducir movimiento".
 - Cargar siempre con `React.lazy` (three.js es pesado). Caja y tablas, sin 3D.
 
+## Ingreso
+
+Pantalla partida: la mancuerna 3D a un lado y el formulario al otro; en el celular la mancuerna va arriba.
+
 ## Encabezado
 
-Título y fecha a la izquierda; arriba a la derecha, el engranaje de Ajustes (rol y animaciones) y el modo claro/oscuro.
+Título y fecha a la izquierda; arriba a la derecha, el engranaje de Ajustes (usuario, animaciones y cerrar sesión) y el modo claro/oscuro.
 
 ## Pantallas chicas
 

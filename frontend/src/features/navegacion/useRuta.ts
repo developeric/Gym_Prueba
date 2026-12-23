@@ -17,10 +17,11 @@ export function enlace(rol: Rol, seccion = 'inicio'): string {
 }
 
 /** Ruta en la URL (#/rol/sección): permite recargar y usar atrás/adelante. */
-export function useRuta(): { rol: Rol; seccion: Seccion } {
+export function useRuta(propio: Rol): { rol: Rol; seccion: Seccion } {
   const hash = useSyncExternalStore(suscribir, () => window.location.hash)
   const [, parteRol = '', parteSeccion = ''] = hash.split('/')
-  const rol = esRol(parteRol) ? parteRol : 'dueno'
+  // Solo el dueño puede mirar la app como otro rol.
+  const rol = propio === 'dueno' && esRol(parteRol) ? parteRol : propio
   const seccion = menus[rol].find((s) => s.id === parteSeccion) ?? menus[rol][0]
   return { rol, seccion }
 }

@@ -132,6 +132,45 @@ set prueba.usuario = '00000000-0000-0000-0000-00000000000e';
 select prueba.igual((select count(*) from public.socios), 0::bigint, 'desactivado no ve socios');
 select prueba.rechaza('select public.cobrar(1, ''Efectivo'')', 'desactivado no cobra');
 
+-- Socio con cuenta (socio número 1)
+reset role;
+insert into auth.users (id) values ('00000000-0000-0000-0000-000000000020');
+update public.socios set cuenta = '00000000-0000-0000-0000-000000000020' where numero = 1;
+update public.perfiles set activo = true where dni = '22222222';
+set role authenticated;
+set prueba.usuario = '00000000-0000-0000-0000-000000000020';
+
+select prueba.igual((select array_agg(numero) from public.socios), array[1], 'socio solo ve su ficha');
+select prueba.igual((select count(*) from public.pagos), 1::bigint, 'socio solo ve sus pagos');
+select prueba.igual((select count(*) from public.ingresos), 1::bigint, 'socio solo ve sus ingresos');
+select prueba.igual((select count(*) from public.rutina_ejercicios), 1::bigint, 'socio ve su rutina');
+select prueba.igual((select count(*) from public.clases), 1::bigint, 'socio ve las clases');
+select prueba.igual((select count(*) from public.lista_de_profesores()), 2::bigint, 'socio ve los profesores');
+select prueba.igual((select count(*) from public.lista_de_socios()), 0::bigint, 'socio no lista a otros');
+select prueba.igual((select count(*) from public.movimientos), 0::bigint, 'socio no ve la caja');
+select prueba.igual((select count(*) from public.perfiles), 0::bigint, 'socio no ve al personal');
+select prueba.rechaza('update public.socios set vencimiento = vencimiento + 30', 'socio no se extiende la cuota');
+select prueba.rechaza('select public.cobrar(1, ''Efectivo'')', 'socio no cobra');
+select prueba.rechaza('select public.registrar_ingreso(1)', 'socio no registra su ingreso desde casa');
+select prueba.rechaza('delete from public.rutina_ejercicios', 'socio no cambia su rutina');
+insert into public.inscripciones values ('00000000-0000-0000-0000-0000000000c1', 1,
+  privado.hoy() + ((8 - extract(isodow from privado.hoy())::int) % 7));
+select prueba.igual((select count(*) from public.inscripciones where fecha >= privado.hoy()) >= 1, true, 'socio se anota');
+select prueba.rechaza('insert into public.inscripciones values (''00000000-0000-0000-0000-0000000000c1'', 2, privado.hoy() + ((8 - extract(isodow from privado.hoy())::int) % 7))', 'socio no anota a otro');
+select prueba.rechaza('insert into public.inscripciones values (''00000000-0000-0000-0000-0000000000c1'', 1, privado.hoy() + ((8 - extract(isodow from privado.hoy())::int) % 7) - 7)', 'socio no se anota en el pasado');
+select prueba.rechaza('insert into public.inscripciones values (''00000000-0000-0000-0000-0000000000c1'', 1, privado.hoy() + ((8 - extract(isodow from privado.hoy())::int) % 7) + 1)', 'socio no se anota en un día sin esa clase');
+
+set prueba.usuario = '00000000-0000-0000-0000-00000000000e';
+select prueba.rechaza('insert into public.socios (nombre, plan, vencimiento, cuenta) values (''X'', ''Diario'', now(), auth.uid())', 'recepción no vincula cuentas');
+insert into public.socios (nombre, plan, vencimiento) values ('Dana Prueba', 'Diario', privado.hoy());
+select prueba.igual((select count(*) from public.socios), 4::bigint, 'recepción sigue dando altas');
+update public.socios set baja = privado.hoy() where numero = 1;
+
+set prueba.usuario = '00000000-0000-0000-0000-000000000020';
+select prueba.igual((select count(*) from public.socios), 0::bigint, 'socio dado de baja no ve nada');
+select prueba.igual((select count(*) from public.pagos), 0::bigint, 'socio dado de baja no ve pagos');
+reset role;
+
 -- Todas las tablas con Row Level Security
 reset role;
 select prueba.igual((select count(*) from pg_tables where schemaname = 'public' and not rowsecurity), 0::bigint, 'RLS en todas las tablas');

@@ -14,11 +14,23 @@ import SeccionPendiente from './components/SeccionPendiente'
 import InicioRol from './features/inicio/InicioRol'
 import { useRuta } from './features/navegacion/useRuta'
 import PanelDueno from './features/panel/PanelDueno'
+import AvisoSesion from './features/sesion/AvisoSesion'
+import PantallaIngreso from './features/sesion/PantallaIngreso'
+import { useSesion, type Usuario } from './features/sesion/useSesion'
 import PantallaSocios from './features/socios/PantallaSocios'
 import { fechaDeHoy } from './lib/formato'
 
 function App() {
-  const { rol, seccion } = useRuta()
+  const sesion = useSesion()
+
+  if (sesion.estado === 'cargando') return <p className="grid min-h-dvh place-items-center text-gris">Cargando…</p>
+  if (sesion.estado === 'afuera') return <PantallaIngreso />
+  if (sesion.estado !== 'adentro') return <AvisoSesion fallo={sesion.estado === 'error'} />
+  return <Gimnasio usuario={sesion.usuario} />
+}
+
+function Gimnasio({ usuario }: { usuario: Usuario }) {
+  const { rol, seccion } = useRuta(usuario.rol)
 
   useEffect(() => {
     document.title = `${seccion.nombre} · Tu gimnasio`
@@ -35,7 +47,7 @@ function App() {
             <p className="text-gris">{fechaDeHoy()}</p>
           </div>
           <div className="flex shrink-0 gap-2">
-            <BotonAjustes rol={rol} />
+            <BotonAjustes rol={rol} usuario={usuario} />
             <BotonTema />
           </div>
         </header>

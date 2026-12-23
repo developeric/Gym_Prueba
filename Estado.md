@@ -52,10 +52,17 @@ El código está en https://github.com/developeric/Gym_Prueba. Para retomarlo en
 
 1. [ ] Probar la app en un celular y una tablet reales
 2. [ ] Supabase: tablas, autenticación por rol y Row Level Security
-   - [x] SQL de tablas, operaciones y permisos en `backend/supabase/`, probado en local (sin aplicar)
-   - [ ] Crear el proyecto en Supabase, aplicar el SQL y crear la cuenta del dueño
-   - [ ] Conectar la app: inicio de sesión, DNI en socios, datos reales y clave para salir del autoservicio
-   - [ ] Función para que el dueño cree cuentas del personal y restablezca contraseñas
+   - [x] SQL de tablas, operaciones y permisos en `backend/supabase/`, probado en local
+   - [x] Proyecto creado en Supabase y SQL aplicado (2026-12-23)
+   - [x] Claves en `frontend/.env.local`, cuenta del dueño creada y registro público desactivado
+   - [x] Comprobado desde fuera (2026-12-23): sin sesión no se lee ninguna tabla
+   - [x] Pantalla de ingreso (DNI y contraseña), sesión abierta y rol según la cuenta, para el personal
+   - [x] SQL de las cuentas de socios (`..._cuentas_de_socios.sql`), probado en local
+   - [x] Ese SQL aplicado en Supabase (2026-12-23)
+   - [ ] Conectar la app: DNI en socios y datos reales (primero socios y cobros; después caja, asistencia, clases y rutinas)
+   - [ ] Entrada del socio a su cuota, rutina y clases (hoy su cuenta no tiene acceso)
+   - [ ] Clave para salir del autoservicio
+   - [ ] Función para crear cuentas (personal y socios) y restablecer contraseñas
 3. [ ] Decidir qué pasa con los datos de ejemplo (la base real debería empezar vacía o con los clientes reales)
 4. [ ] Deploy en Vercel
 5. [ ] PWA instalable
@@ -66,11 +73,12 @@ En Vercel, el directorio raíz del proyecto es `frontend`.
 ## Decisiones para Supabase (2026-12-23)
 
 - La base arranca vacía; los datos se cargan después desde la app.
-- El socio no tiene cuenta: al llegar marca su DNI y solo se registra el ingreso (con aviso si la cuota está vencida).
-  A los socios los dan de alta recepción o el dueño.
-- Dueño, recepción y profesores inician sesión con DNI y contraseña. Las contraseñas olvidadas las restablece el dueño.
+- El socio tiene cuenta (la crean recepción o el dueño) y entra con DNI y clave desde su casa, en la PWA:
+  ve su cuota y su rutina, y se anota en clases.
+- Al llegar al gimnasio marca solo su DNI en la pantalla de recepción: se registra el ingreso, con aviso si debe.
+- Todos entran con DNI y contraseña. La sesión queda abierta. Las contraseñas olvidadas las restablece el dueño.
 - Cada socio conserva su número de socio y suma el DNI.
-- Falta definir qué pasa con "Mi cuota" y "Mi rutina", ya que el socio no inicia sesión.
+- Pantalla de ingreso elegida: partida, con la mancuerna 3D.
 
 ## Falta (no bloquea lo anterior)
 
