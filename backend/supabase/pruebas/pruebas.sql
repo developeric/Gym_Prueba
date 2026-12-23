@@ -71,7 +71,24 @@ select public.cobrar(3, 'Tarjeta');
 select prueba.igual((select vencimiento from public.socios where numero = 3),
   (privado.hoy() + 10 + interval '1 month')::date, 'cuota vigente: un mes desde el vencimiento');
 select public.cobrar(2, 'Transferencia');
-select prueba.igual((select vencimiento from public.socios where numero = 2), privado.hoy(), 'pase diario: vale hoy');
+select prueba.igual((select to_char(pase_hasta at time zone 'America/Argentina/Buenos_Aires', 'YYYY-MM-DD HH24:MI:SS') from public.socios where numero = 2),
+  to_char(privado.hoy() + 1, 'YYYY-MM-DD') || ' 23:59:59', 'pase diario: hasta las 23:59 del día siguiente');
+select prueba.igual((select vencimiento from public.socios where numero = 2), privado.hoy() + 1, 'el vencimiento del pase es mañana');
+select prueba.igual(public.registrar_ingreso(2) ->> 'aviso', null, 'con el pase vigente no hay aviso');
+select prueba.rechaza('update public.socios set pase_hasta = now() + interval ''1 year'' where numero = 2', 'nadie alarga un pase a mano');
+reset role;
+update public.socios set pase_hasta = now() - interval '1 minute' where numero = 2;
+set role authenticated;
+select prueba.igual(public.registrar_ingreso(2) ->> 'aviso', 'sin-pase', 'terminado el pase avisa');
+reset role;
+update public.socios set plan = '3 días' where numero = 2;
+set role authenticated;
+select public.cobrar(2, 'Efectivo');
+select prueba.igual((select vencimiento from public.socios where numero = 2), (privado.hoy() + interval '1 month')::date, 'de pase a cuota: un mes desde hoy');
+reset role;
+delete from public.pagos where socio_numero = 2 and monto = 30000;
+update public.socios set plan = 'Diario' where numero = 2;
+set role authenticated;
 select prueba.igual((select sum(monto) from public.pagos), 90000::bigint, 'cobra el precio de cada plan');
 
 insert into public.movimientos (tipo, concepto, categoria, monto, medio) values ('egreso', 'Hoy', 'Otros', 100, 'Efectivo');

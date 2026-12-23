@@ -12,9 +12,12 @@ interface Fila {
   ultimo_pago: string | null
   alta: string | null
   baja: string | null
+  /** Falta hasta aplicar la migración del pase Diario. */
+  pase_hasta?: string | null
 }
 
-const COLUMNAS = 'numero, dni, nombre, telefono, plan, vencimiento, ultimo_pago, alta, baja'
+// Todas, para que la app funcione tenga o no la base las columnas más nuevas.
+const COLUMNAS = '*'
 
 const almacen = crearAlmacenRemoto<Socio>()
 
@@ -28,6 +31,7 @@ const aSocio = (f: Fila): Socio => ({
   ultimoPago: f.ultimo_pago ?? '',
   alta: f.alta ?? undefined,
   baja: f.baja ?? undefined,
+  paseHasta: f.pase_hasta ?? undefined,
 })
 
 /** El número va aparte: en un alta lo pone la base y después no se cambia. */

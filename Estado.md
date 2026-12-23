@@ -36,6 +36,8 @@ El código está en https://github.com/developeric/Gym_Prueba. Para retomarlo en
 - [x] Panel del dueño: pagos del mes con mancuerna 3D, socios activos e inactivos, ingresos y vencidas
 - [x] Socios: alta, edición, baja y reactivación, búsqueda, filtros, historial de pagos, importar y exportar Excel
 - [x] Planes: Diario $10.000, 3 días $30.000, 6 días $50.000
+- [x] Al registrar un pago se puede cambiar de plan. El pase Diario vale hasta las 23:59 del día siguiente
+- [x] Migración del pase hasta el día siguiente aplicada en Supabase (2026-12-23)
 - [x] Todo alta de cliente desde la app cobra el primer pago; para cargar clientes que ya pagaron, importar Excel
 - [x] Asistencia: ingreso desde recepción y modo autoservicio, aviso de cuota vencida
 - [x] Clases sin cupo por día; el profesor tilda quién asistió. No se pueden quitar clases

@@ -20,7 +20,7 @@ function FichaSocio({ socio, alPagar, alEditar, alCambiarBaja, alCerrar }: Props
     ['DNI', socio.dni || 'Sin DNI'],
     ['Teléfono', socio.telefono || 'Sin teléfono'],
     ['Plan', `${socio.plan} · ${pesos(precios[socio.plan])}`],
-    ['Vencimiento', socio.plan === 'Diario' ? 'Solo el día que paga' : fechaCorta(socio.vencimiento)],
+    ['Vencimiento', socio.plan === 'Diario' ? 'Hasta el día siguiente al pago' : fechaCorta(socio.vencimiento)],
     ['Último pago', socio.ultimoPago ? fechaCorta(socio.ultimoPago) : 'Sin pagos'],
   ]
 

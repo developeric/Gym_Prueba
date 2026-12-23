@@ -10,6 +10,8 @@ export interface Socio {
   plan: Plan
   /** AAAA-MM-DD */
   vencimiento: string
+  /** Momento en que termina el pase Diario (23:59 del día siguiente al pago). */
+  paseHasta?: string
   /** AAAA-MM-DD; vacío si no hay pagos registrados. */
   ultimoPago: string
   /** AAAA-MM-DD; sin dato en los anteriores. */

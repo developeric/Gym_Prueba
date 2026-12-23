@@ -1,4 +1,4 @@
-import { diasHasta, hoy, sumarMeses } from '../../lib/fechas'
+import { aTexto, diasHasta, hoy } from '../../lib/fechas'
 import type { Pago } from './pagos'
 import type { Plan, Socio } from './tipos'
 
@@ -7,30 +7,33 @@ export const precios: Record<Plan, number> = { Diario: 10_000, '3 días': 30_000
 
 export type Estado = 'Vencida' | 'Por vencer' | 'Al día' | 'Sin pase'
 
-/** El plan Diario es un pase por el día; los otros son cuotas mensuales. */
+/** Hasta las 23:59 del día siguiente al pago; sin ese dato, el pase vale hasta la fecha de vencimiento. */
+const paseVigente = (socio: Socio) => (socio.paseHasta ? Date.parse(socio.paseHasta) > Date.now() : diasHasta(socio.vencimiento) >= 0)
+
+function textoPase(socio: Socio): string {
+  if (!paseVigente(socio)) return 'Sin pase vigente'
+  if (!socio.paseHasta) return 'Pase de hoy pagado'
+  const fin = new Date(socio.paseHasta)
+  return `Pase hasta ${aTexto(fin) === hoy() ? 'hoy' : 'mañana'} a las ${fin.toTimeString().slice(0, 5)}`
+}
+
+/** El plan Diario es un pase hasta el día siguiente; los otros son cuotas mensuales. */
 export function estadoDe(socio: Socio): Estado {
   const dias = diasHasta(socio.vencimiento)
-  if (socio.plan === 'Diario') return dias >= 0 ? 'Al día' : 'Sin pase'
+  if (socio.plan === 'Diario') return paseVigente(socio) ? 'Al día' : 'Sin pase'
   if (dias < 0) return 'Vencida'
   return dias <= 7 ? 'Por vencer' : 'Al día'
 }
 
 export function textoVencimiento(socio: Socio): string {
   const dias = diasHasta(socio.vencimiento)
-  if (socio.plan === 'Diario') return dias >= 0 ? 'Pase de hoy pagado' : 'Sin pase para hoy'
+  if (socio.plan === 'Diario') return textoPase(socio)
   if (!socio.ultimoPago && dias < 0) return 'Todavía no pagó'
   if (dias < -1) return `Venció hace ${-dias} días`
   if (dias === -1) return 'Venció ayer'
   if (dias === 0) return 'Vence hoy'
   if (dias === 1) return 'Vence mañana'
   return `Vence en ${dias} días`
-}
-
-/** El pase vale hoy; la cuota suma un mes desde hoy, o desde el vencimiento si todavía no llegó. */
-export function registrarPago(socio: Socio): Socio {
-  if (socio.plan === 'Diario') return { ...socio, vencimiento: hoy(), ultimoPago: hoy() }
-  const desde = socio.vencimiento > hoy() ? socio.vencimiento : hoy()
-  return { ...socio, vencimiento: sumarMeses(desde, 1), ultimoPago: hoy() }
 }
 
 export function resumen(socios: Socio[], pagos: Pago[]) {
