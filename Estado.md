@@ -52,12 +52,25 @@ El código está en https://github.com/developeric/Gym_Prueba. Para retomarlo en
 
 1. [ ] Probar la app en un celular y una tablet reales
 2. [ ] Supabase: tablas, autenticación por rol y Row Level Security
+   - [x] SQL de tablas, operaciones y permisos en `backend/supabase/`, probado en local (sin aplicar)
+   - [ ] Crear el proyecto en Supabase, aplicar el SQL y crear la cuenta del dueño
+   - [ ] Conectar la app: inicio de sesión, DNI en socios, datos reales y clave para salir del autoservicio
+   - [ ] Función para que el dueño cree cuentas del personal y restablezca contraseñas
 3. [ ] Decidir qué pasa con los datos de ejemplo (la base real debería empezar vacía o con los clientes reales)
 4. [ ] Deploy en Vercel
 5. [ ] PWA instalable
 
 Antes de un deploy o de cambios en la base real hay que pedir confirmación. Las claves van en `frontend/.env.local`.
 En Vercel, el directorio raíz del proyecto es `frontend`.
+
+## Decisiones para Supabase (2026-12-23)
+
+- La base arranca vacía; los datos se cargan después desde la app.
+- El socio no tiene cuenta: al llegar marca su DNI y solo se registra el ingreso (con aviso si la cuota está vencida).
+  A los socios los dan de alta recepción o el dueño.
+- Dueño, recepción y profesores inician sesión con DNI y contraseña. Las contraseñas olvidadas las restablece el dueño.
+- Cada socio conserva su número de socio y suma el DNI.
+- Falta definir qué pasa con "Mi cuota" y "Mi rutina", ya que el socio no inicia sesión.
 
 ## Falta (no bloquea lo anterior)
 

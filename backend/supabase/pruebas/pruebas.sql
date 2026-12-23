@@ -1,0 +1,137 @@
+-- Pruebas de permisos y de operaciones. Cualquier fallo corta la ejecución.
+create schema prueba;
+grant usage on schema prueba to anon, authenticated;
+
+create function prueba.igual(obtenido anyelement, esperado anyelement, caso text) returns void
+  language plpgsql as $$
+begin
+  if obtenido is distinct from esperado then
+    raise exception 'FALLA: % (se esperaba %, se obtuvo %)', caso, esperado, obtenido;
+  end if;
+  raise notice 'ok: %', caso;
+end $$;
+
+-- La orden debe ser rechazada: por error, o por no alcanzar ninguna fila.
+create function prueba.rechaza(orden text, caso text) returns void
+  language plpgsql as $$
+declare filas bigint;
+begin
+  begin
+    execute orden;
+    get diagnostics filas = row_count;
+  exception when others then
+    raise notice 'ok: % (%)', caso, sqlerrm;
+    return;
+  end;
+  if filas > 0 then raise exception 'FALLA: % (se permitió)', caso; end if;
+  raise notice 'ok: % (sin filas)', caso;
+end $$;
+
+grant execute on all functions in schema prueba to anon, authenticated;
+
+insert into auth.users (id) values
+  ('00000000-0000-0000-0000-00000000000d'), ('00000000-0000-0000-0000-00000000000e'),
+  ('00000000-0000-0000-0000-00000000000f'), ('00000000-0000-0000-0000-000000000010'),
+  ('00000000-0000-0000-0000-000000000099');
+insert into public.perfiles (id, dni, nombre, rol) values
+  ('00000000-0000-0000-0000-00000000000d', '11111111', 'Dueño Prueba', 'dueno'),
+  ('00000000-0000-0000-0000-00000000000e', '22222222', 'Recepción Prueba', 'recepcion'),
+  ('00000000-0000-0000-0000-00000000000f', '33333333', 'Profe Uno', 'profesor'),
+  ('00000000-0000-0000-0000-000000000010', '44444444', 'Profe Dos', 'profesor');
+
+-- Sin sesión (la clave pública sola) no se puede nada.
+set role anon;
+select prueba.rechaza('select * from public.socios', 'anónimo no lee socios');
+select prueba.rechaza('select * from public.planes', 'anónimo no lee planes');
+select prueba.rechaza('select public.registrar_ingreso_por_dni(''30000000'')', 'anónimo no registra ingresos');
+select prueba.rechaza('select * from public.lista_de_socios()', 'anónimo no lista socios');
+
+-- Recepción
+reset role;
+set role authenticated;
+set prueba.usuario = '00000000-0000-0000-0000-00000000000e';
+
+insert into public.socios (dni, nombre, plan, vencimiento) values
+  ('30000000', 'Ana Prueba', '6 días', privado.hoy() - 5),
+  ('30000001', 'Beto Prueba', 'Diario', privado.hoy() - 1),
+  ('30000002', 'Carla Prueba', '3 días', privado.hoy() + 10);
+select prueba.igual((select array_agg(numero order by numero) from public.socios), array[1, 2, 3], 'numera los socios');
+select prueba.rechaza('insert into public.socios (dni, nombre, plan, vencimiento) values (''30000000'', ''X'', ''Diario'', now())', 'DNI repetido');
+
+select prueba.igual(public.registrar_ingreso_por_dni('30000000') ->> 'aviso', 'vencida', 'aviso de cuota vencida');
+select prueba.igual(public.registrar_ingreso_por_dni('30000000') ->> 'nuevo', 'false', 'no cuenta dos veces el ingreso');
+select prueba.igual(public.registrar_ingreso_por_dni('30000001') ->> 'aviso', 'sin-pase', 'aviso de pase diario');
+select prueba.igual(public.registrar_ingreso(3) ->> 'aviso', null, 'socio al día, sin aviso');
+select prueba.igual(public.registrar_ingreso_por_dni('99999999'), null, 'DNI desconocido');
+
+select public.cobrar(1, 'Efectivo');
+select prueba.igual((select vencimiento from public.socios where numero = 1),
+  (privado.hoy() + interval '1 month')::date, 'cuota vencida: un mes desde hoy');
+select public.cobrar(3, 'Tarjeta');
+select prueba.igual((select vencimiento from public.socios where numero = 3),
+  (privado.hoy() + 10 + interval '1 month')::date, 'cuota vigente: un mes desde el vencimiento');
+select public.cobrar(2, 'Transferencia');
+select prueba.igual((select vencimiento from public.socios where numero = 2), privado.hoy(), 'pase diario: vale hoy');
+select prueba.igual((select sum(monto) from public.pagos), 90000::bigint, 'cobra el precio de cada plan');
+
+insert into public.movimientos (tipo, concepto, categoria, monto, medio) values ('egreso', 'Hoy', 'Otros', 100, 'Efectivo');
+insert into public.cierres (cambio_inicial, contado, esperado) values (0, 10, 10);
+select prueba.rechaza('insert into public.pagos (socio_numero, monto, medio, registrado_por) values (1, 1, ''Efectivo'', auth.uid())', 'no anota pagos a mano');
+select prueba.rechaza('delete from public.pagos', 'no borra pagos');
+select prueba.rechaza('delete from public.socios', 'no borra socios');
+select prueba.rechaza('insert into public.movimientos (tipo, concepto, categoria, monto, medio, fecha) values (''egreso'', ''Ayer'', ''Otros'', 1, ''Efectivo'', privado.hoy() - 1)', 'recepción no carga en otro día');
+select prueba.rechaza('insert into public.movimientos (tipo, concepto, categoria, monto, medio, registrado_por) values (''egreso'', ''X'', ''Otros'', 1, ''Efectivo'', ''00000000-0000-0000-0000-00000000000d'')', 'no firma como otra persona');
+select prueba.rechaza('update public.planes set precio = 1', 'recepción no cambia precios');
+select prueba.rechaza('update public.perfiles set rol = ''dueno'' where id = auth.uid()', 'recepción no se hace dueño');
+select prueba.igual((select count(*) from public.perfiles), 1::bigint, 'recepción solo ve su perfil');
+select prueba.rechaza('insert into public.rutina_ejercicios (socio_numero, dia, nombre, grupo, series, repeticiones) values (1, 0, ''X'', ''Pecho'', 1, 1)', 'recepción no arma rutinas');
+
+-- Dueño
+set prueba.usuario = '00000000-0000-0000-0000-00000000000d';
+insert into public.movimientos (tipo, concepto, categoria, monto, medio, fecha) values ('egreso', 'Ayer', 'Otros', 1, 'Efectivo', privado.hoy() - 1);
+select prueba.igual((select count(*) from public.movimientos), 2::bigint, 'dueño ve todos los movimientos');
+insert into public.clases (id, nombre, profesor_id, dia, hora) values
+  ('00000000-0000-0000-0000-0000000000c1', 'Funcional', '00000000-0000-0000-0000-00000000000f', 0, '08:00');
+select prueba.rechaza('insert into public.clases (nombre, profesor_id, dia, hora) values (''X'', auth.uid(), 5, ''08:00'')', 'sábado fuera de horario');
+select prueba.rechaza('update public.perfiles set activo = false where id = auth.uid()', 'dueño no se desactiva solo');
+
+set prueba.usuario = '00000000-0000-0000-0000-00000000000e';
+select prueba.igual((select count(*) from public.movimientos), 1::bigint, 'recepción solo ve los movimientos de hoy');
+select prueba.rechaza('delete from public.movimientos where concepto = ''Ayer''', 'recepción no quita los de otro día');
+insert into public.inscripciones values ('00000000-0000-0000-0000-0000000000c1', 1, privado.hoy());
+
+-- Profesor dueño de la clase
+set prueba.usuario = '00000000-0000-0000-0000-00000000000f';
+select prueba.igual((select count(*) from public.socios), 0::bigint, 'profesor no ve las fichas de socios');
+select prueba.igual((select count(*) from public.pagos), 0::bigint, 'profesor no ve pagos');
+select prueba.igual((select count(*) from public.movimientos), 0::bigint, 'profesor no ve la caja');
+select prueba.igual((select count(*) from public.lista_de_socios()), 3::bigint, 'profesor ve los nombres');
+select prueba.rechaza('select public.cobrar(1, ''Efectivo'')', 'profesor no cobra');
+select prueba.rechaza('select public.registrar_ingreso(1)', 'profesor no registra ingresos al gimnasio');
+insert into public.presentes values ('00000000-0000-0000-0000-0000000000c1', 1, privado.hoy());
+insert into public.rutina_ejercicios (socio_numero, dia, nombre, grupo, series, repeticiones) values (1, 0, 'Sentadilla', 'Piernas', 4, 10);
+select prueba.rechaza('insert into public.clases (nombre, profesor_id, dia, hora) values (''X'', ''00000000-0000-0000-0000-000000000010'', 0, ''09:00'')', 'profesor no crea clases de otro');
+
+-- Otro profesor
+set prueba.usuario = '00000000-0000-0000-0000-000000000010';
+select prueba.rechaza('delete from public.presentes', 'otro profesor no quita presentes');
+select prueba.rechaza('insert into public.presentes values (''00000000-0000-0000-0000-0000000000c1'', 2, privado.hoy())', 'otro profesor no tilda presentes');
+
+-- Usuario creado en Auth pero sin perfil (por ejemplo, un registro público)
+set prueba.usuario = '00000000-0000-0000-0000-000000000099';
+select prueba.igual((select count(*) from public.socios), 0::bigint, 'sin perfil no ve socios');
+select prueba.igual((select count(*) from public.planes), 0::bigint, 'sin perfil no ve planes');
+select prueba.igual((select count(*) from public.lista_de_socios()), 0::bigint, 'sin perfil no ve nombres');
+select prueba.rechaza('select public.cobrar(1, ''Efectivo'')', 'sin perfil no cobra');
+
+-- Personal desactivado
+reset role;
+update public.perfiles set activo = false where dni = '22222222';
+set role authenticated;
+set prueba.usuario = '00000000-0000-0000-0000-00000000000e';
+select prueba.igual((select count(*) from public.socios), 0::bigint, 'desactivado no ve socios');
+select prueba.rechaza('select public.cobrar(1, ''Efectivo'')', 'desactivado no cobra');
+
+-- Todas las tablas con Row Level Security
+reset role;
+select prueba.igual((select count(*) from pg_tables where schemaname = 'public' and not rowsecurity), 0::bigint, 'RLS en todas las tablas');
