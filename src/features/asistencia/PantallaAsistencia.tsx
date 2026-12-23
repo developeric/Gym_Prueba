@@ -12,6 +12,7 @@ import type { Socio } from '../socios/tipos'
 import { avisoDeHorario } from '../../lib/horario'
 import { registrarIngreso, useIngresosDeHoy } from './almacen'
 import Autoservicio from './Autoservicio'
+import PlanoGimnasio from './PlanoGimnasio'
 import ResultadoIngreso from './ResultadoIngreso'
 
 const POR_PAGINA = 10
@@ -128,6 +129,8 @@ function PantallaAsistencia() {
           <Paginacion pagina={actual} total={paginas} alCambiar={(n) => conTransicion(() => setPagina(n))} />
         </div>
       </Panel>
+
+      <PlanoGimnasio />
 
       {cobrando && socio && (
         <DialogoCobro

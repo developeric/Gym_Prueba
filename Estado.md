@@ -69,6 +69,11 @@ Antes de un deploy o de cambios en la base real hay que pedir confirmación. Las
 - [ ] Imágenes, GIFs o videos de cada ejercicio
 - [ ] Corregir o editar una clase creada por error
 - [ ] Proteger con clave la salida del autoservicio (con los usuarios de Supabase)
-- [ ] Modelos 3D con Blender (mancuerna del panel, cuerpo en rutinas, plano en asistencia)
-  - Antes: abrir Blender, actualizar el complemento MCP (`uvx mcp-for-blender install-addon`), reactivarlo y conectar el servidor
+- [ ] Modelos 3D: la mancuerna queda como está; el cuerpo de Rutinas usará un modelo anatómico
+  - Modelo: BodyParts3D (CC BY 4.0, con crédito "BodyParts3D, © The Database Center for Life Science"), https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
+  - Descartado Z-Anatomy: obliga a compartir el código de la app y desde 2027 no permite uso comercial
+  - Estilo elegido (2026-12-22): "liso de estudio" en los tres, el mismo que ya usa la app
+  - MCP instalado y conectado (2026-12-22): Blender en `~/Aplicaciones/blender-5.3.1`
+  - Primer armado en `../Gym_Modelos/cuerpo.blend` (fuera del repo), agrupado por músculo. Falta: dorsal ancho (no viene en el modelo), aligerar, exportar `.glb` y ponerlo en Rutinas con el crédito
   - Revisar la licencia de cada modelo descargado y optimizar su peso (formato `.glb`)
+- [x] Plano de asistencia en 2D con lista de zonas, sin cantidades (distribución inventada: falta la real)
