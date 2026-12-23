@@ -44,7 +44,7 @@ export function inicioDe(rol: Exclude<Rol, 'dueno'>, socios: Socio[], pagos: Pag
   const socio = socios.find((s) => s.numero === SOCIO_DEMO)
   return {
     indicadores: [
-      { nombre: 'Mi cuota', valor: socio ? estadoDe(socio) : '—', detalle: socio ? textoVencimiento(socio) : 'Cliente dado de baja' },
+      { nombre: 'Mi cuota', valor: socio ? estadoDe(socio) : '—', detalle: socio ? textoVencimiento(socio) : `No hay un cliente N.º ${SOCIO_DEMO}` },
       { nombre: 'Asistencias del mes', valor: '11', detalle: 'La última, el viernes' },
     ],
     listas: [{ titulo: 'Clases disponibles hoy', filas: clasesDeHoy, vacio: 'Hoy no hay clases.' }],

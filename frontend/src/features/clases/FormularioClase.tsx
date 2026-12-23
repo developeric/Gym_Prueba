@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import Desplegable from '../../components/Desplegable'
 import Dialogo from '../../components/Dialogo'
 import { boton, botonRojo, campo } from '../../components/estilos'
 import { SABADO } from '../../lib/horario'
@@ -26,16 +27,7 @@ function FormularioClase({ diaInicial, alCerrar }: { diaInicial: number; alCerra
           Profesor
           <input name="profesor" required pattern=".*\S.*" className={campo} />
         </label>
-        <label className="flex flex-col gap-1 text-sm text-gris">
-          Día (se repite cada semana)
-          <select value={dia} onChange={(e) => setDia(Number(e.target.value))} className={campo}>
-            {dias.map((d, i) => (
-              <option key={d} value={i}>
-                {d}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Desplegable etiqueta="Día (se repite cada semana)" opciones={dias.map((d, i) => ({ valor: i, texto: d }))} valor={dia} alCambiar={setDia} />
         <label className="flex flex-col gap-1 text-sm text-gris">
           Hora{dia === 5 ? ' (los sábados, de 13 a 22)' : ''}
           <input name="hora" type="time" required min={dia === 5 ? `${SABADO.abre}:00` : undefined} max={dia === 5 ? `${SABADO.cierra}:00` : undefined} className={campo} />

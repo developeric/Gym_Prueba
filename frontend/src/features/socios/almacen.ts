@@ -1,64 +1,118 @@
-import { useSyncExternalStore } from 'react'
-import { sociosDeEjemplo } from './datos'
-import { planes, type Socio } from './tipos'
+import { crearAlmacenRemoto, todasLasFilas } from '../../lib/almacenRemoto'
+import { supabase } from '../../lib/supabase'
+import { planes, type Plan, type Socio } from './tipos'
 
-// Provisorio: la lista vive en el navegador hasta que exista Supabase.
-const CLAVE = 'socios'
-const avisos = new Set<() => void>()
-
-function esSocio(valor: unknown): valor is Socio {
-  if (typeof valor !== 'object' || valor === null) return false
-  const s = valor as Record<string, unknown>
-  return (
-    typeof s.numero === 'number' &&
-    typeof s.nombre === 'string' &&
-    typeof s.telefono === 'string' &&
-    planes.some((p) => p === s.plan) &&
-    typeof s.vencimiento === 'string' &&
-    typeof s.ultimoPago === 'string'
-  )
+interface Fila {
+  numero: number
+  dni: string | null
+  nombre: string
+  telefono: string
+  plan: string
+  vencimiento: string
+  ultimo_pago: string | null
+  alta: string | null
+  baja: string | null
 }
 
-/** Las listas guardadas con los planes anteriores pasan a "6 días" sin perder socios. */
-function actualizarPlan(valor: unknown): unknown {
-  if (typeof valor !== 'object' || valor === null || !('plan' in valor)) return valor
-  return ['Mensual', 'Trimestral', 'Anual'].includes(String(valor.plan)) ? { ...valor, plan: '6 días' } : valor
+const COLUMNAS = 'numero, dni, nombre, telefono, plan, vencimiento, ultimo_pago, alta, baja'
+
+const almacen = crearAlmacenRemoto<Socio>()
+
+const aSocio = (f: Fila): Socio => ({
+  numero: f.numero,
+  dni: f.dni ?? '',
+  nombre: f.nombre,
+  telefono: f.telefono,
+  plan: planes.find((p) => p === f.plan) ?? '6 días',
+  vencimiento: f.vencimiento,
+  ultimoPago: f.ultimo_pago ?? '',
+  alta: f.alta ?? undefined,
+  baja: f.baja ?? undefined,
+})
+
+/** El número va aparte: en un alta lo pone la base y después no se cambia. */
+const aFila = (s: Omit<Socio, 'numero'>) => ({
+  dni: s.dni || null,
+  nombre: s.nombre,
+  telefono: s.telefono,
+  plan: s.plan,
+  vencimiento: s.vencimiento,
+  ultimo_pago: s.ultimoPago || null,
+  alta: s.alta ?? null,
+  baja: s.baja ?? null,
+})
+
+export function mensajeDeError(error: { code?: string; message?: string }): string {
+  if (error.code === '23505') {
+    return error.message?.includes('dni') ? 'Ya hay un cliente con ese DNI.' : 'Ese número de cliente ya está usado. Vuelve a intentarlo.'
+  }
+  if (error.code === '42501') return 'Tu cuenta no tiene permiso para hacer esto.'
+  return 'No se pudo guardar. Revisa internet y vuelve a probar.'
 }
 
-function leer(): Socio[] {
-  try {
-    const datos: unknown = JSON.parse(localStorage.getItem(CLAVE) ?? 'null')
-    if (Array.isArray(datos)) {
-      const lista = datos.map(actualizarPlan)
-      if (lista.every(esSocio)) return lista
+/** El profesor solo recibe número, nombre y si está activo: el resto queda en blanco. */
+export function cargarSocios(soloNombres: boolean): Promise<void> {
+  return almacen.cargar(async () => {
+    if (!soloNombres) {
+      const filas = await todasLasFilas<Fila>((desde, hasta) => supabase.from('socios').select(COLUMNAS).order('numero').range(desde, hasta))
+      return filas.map(aSocio)
     }
-  } catch {
-    // Sin almacenamiento o con datos dañados se usan los de ejemplo.
-  }
-  return sociosDeEjemplo
+    const filas = await todasLasFilas<{ numero: number; nombre: string; activo: boolean }>((desde, hasta) =>
+      supabase.rpc('lista_de_socios').range(desde, hasta),
+    )
+    return filas.map((f) =>
+      aSocio({ ...f, dni: null, telefono: '', plan: '', vencimiento: '', ultimo_pago: null, alta: null, baja: f.activo ? null : '-' }),
+    )
+  })
 }
 
-let socios = leer()
+export const vaciarSocios = almacen.vaciar
 
-function suscribir(avisar: () => void) {
-  avisos.add(avisar)
-  return () => {
-    avisos.delete(avisar)
-  }
+/** Trae lo último sin interrumpir: si falla, quedan los datos que había. */
+export const refrescarSocios = () => cargarSocios(false).catch(() => {})
+
+export async function crearSocio(nuevo: Omit<Socio, 'numero'>): Promise<{ socio: Socio } | { error: string }> {
+  const { data, error } = await supabase.from('socios').insert(aFila(nuevo)).select(COLUMNAS).single<Fila>()
+  if (error) return { error: mensajeDeError(error) }
+  await refrescarSocios()
+  return { socio: aSocio(data) }
 }
 
-/** Agrega o actualiza por número de socio. Devuelve false si no se pudo guardar. */
-export function guardarSocios(cambios: Socio[]): boolean {
-  const porNumero = new Map(socios.map((s) => [s.numero, s]))
-  for (const s of cambios) porNumero.set(s.numero, s)
-  socios = [...porNumero.values()].sort((a, b) => a.numero - b.numero)
-  avisos.forEach((avisar) => avisar())
-  try {
-    localStorage.setItem(CLAVE, JSON.stringify(socios))
-    return true
-  } catch {
-    return false
+async function escribir(socio: Socio): Promise<string | null> {
+  const { error } = await supabase.from('socios').update(aFila(socio)).eq('numero', socio.numero).select('numero').single()
+  return error ? mensajeDeError(error) : null
+}
+
+/** Devuelve el mensaje de error, o null si se guardó. */
+export async function actualizarSocio(socio: Socio): Promise<string | null> {
+  const error = await escribir(socio)
+  if (!error) await refrescarSocios()
+  return error
+}
+
+/** Cambia solo el plan, sin pisar lo demás que se haya editado en otra PC. */
+export async function cambiarPlan(numero: number, plan: Plan): Promise<string | null> {
+  const { error } = await supabase.from('socios').update({ plan }).eq('numero', numero).select('numero').single()
+  if (error) return mensajeDeError(error)
+  await refrescarSocios()
+  return null
+}
+
+/** Primero las altas (entran todas o ninguna) y después los cambios, de a uno. */
+export async function importarSocios(nuevos: Socio[], cambiados: Socio[]): Promise<string | null> {
+  if (nuevos.length > 0) {
+    const { error } = await supabase.from('socios').insert(nuevos.map((s) => ({ ...aFila(s), numero: s.numero })))
+    if (error) return `No se importó nada. ${mensajeDeError(error)}`
   }
+  let hechos = 0
+  let fallo: string | null = null
+  for (const socio of cambiados) {
+    fallo = await escribir(socio)
+    if (fallo) break
+    hechos++
+  }
+  await refrescarSocios()
+  return fallo && `Se crearon ${nuevos.length} y se actualizaron ${hechos} de ${cambiados.length}. ${fallo} Puedes volver a importar el archivo.`
 }
 
 export function siguienteNumero(lista: Socio[]): number {
@@ -66,9 +120,7 @@ export function siguienteNumero(lista: Socio[]): number {
 }
 
 /** Incluye los dados de baja: para nombres de pagos anteriores, numeración y Excel. */
-export function useTodosLosSocios(): Socio[] {
-  return useSyncExternalStore(suscribir, () => socios)
-}
+export const useTodosLosSocios = almacen.useValor
 
 /** Solo los activos. */
 export function useSocios(): Socio[] {

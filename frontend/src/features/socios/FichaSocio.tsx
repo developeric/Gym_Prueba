@@ -17,6 +17,7 @@ interface Props {
 function FichaSocio({ socio, alPagar, alEditar, alCambiarBaja, alCerrar }: Props) {
   const datos = [
     ['Número', String(socio.numero).padStart(4, '0')],
+    ['DNI', socio.dni || 'Sin DNI'],
     ['Teléfono', socio.telefono || 'Sin teléfono'],
     ['Plan', `${socio.plan} · ${pesos(precios[socio.plan])}`],
     ['Vencimiento', socio.plan === 'Diario' ? 'Solo el día que paga' : fechaCorta(socio.vencimiento)],

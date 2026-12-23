@@ -3,15 +3,13 @@ import Dialogo from '../../components/Dialogo'
 import { boton, botonRojo } from '../../components/estilos'
 import { hoy } from '../../lib/fechas'
 import { conTransicion } from '../../lib/animaciones'
-import { guardarSocios, useTodosLosSocios } from './almacen'
+import { actualizarSocio, importarSocios, useTodosLosSocios } from './almacen'
 import AltaCliente from './AltaCliente'
 import type { Importacion } from './excel'
 import FichaSocio from './FichaSocio'
 import FormularioSocio from './FormularioSocio'
 import ListaSocios from './ListaSocios'
-import { cobrar } from './pagos'
 import DialogoCobro from './DialogoCobro'
-import type { Socio } from './tipos'
 
 type Abierto =
   | { tipo: 'nuevo' }
@@ -27,6 +25,7 @@ function PantallaSocios() {
   const [elegido, setElegido] = useState<number | null>(null)
   const [abierto, setAbierto] = useState<Abierto>(null)
   const [aviso, setAviso] = useState('')
+  const [enviando, setEnviando] = useState(false)
   const socio = socios.find((s) => s.numero === elegido)
   const cerrar = () => setAbierto(null)
   const cerrarFicha = () => conTransicion(() => setElegido(null))
@@ -48,10 +47,20 @@ function PantallaSocios() {
     return () => window.removeEventListener('keydown', alTeclear)
   }, [elegido, abierto])
 
-  const guardar = (cambios: Socio[], mensaje: string) => {
-    const guardado = guardarSocios(cambios)
-    setAviso(guardado ? mensaje : `${mensaje} No se pudo guardar en este equipo: se perderá al recargar.`)
+  /** Para las acciones sin formulario: el resultado se ve en el aviso. */
+  const enviar = async (accion: () => Promise<string | null>, mensaje: string) => {
+    setEnviando(true)
+    const fallo = await accion()
+    setEnviando(false)
+    setAviso(fallo ?? mensaje)
     cerrar()
+  }
+
+  const importarFilas = ({ socios: filas }: Importacion) => {
+    const existentes = new Set(socios.map((s) => s.numero))
+    const nuevos = filas.filter((s) => !existentes.has(s.numero))
+    const cambiados = filas.filter((s) => existentes.has(s.numero))
+    void enviar(() => importarSocios(nuevos, cambiados), `Importación lista: ${filas.length} socios.`)
   }
 
   const importar = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -116,7 +125,9 @@ function PantallaSocios() {
             alEditar={() => setAbierto({ tipo: 'editar' })}
             alCerrar={cerrarFicha}
             alCambiarBaja={() =>
-              socio.baja ? guardar([{ ...socio, baja: undefined }], `${socio.nombre} vuelve a estar activo.`) : setAbierto({ tipo: 'baja' })
+              socio.baja
+                ? void enviar(() => actualizarSocio({ ...socio, baja: undefined }), `${socio.nombre} vuelve a estar activo.`)
+                : setAbierto({ tipo: 'baja' })
             }
           />
         )}
@@ -127,9 +138,9 @@ function PantallaSocios() {
       {abierto?.tipo === 'nuevo' && (
         <AltaCliente
           alCerrar={cerrar}
-          alCrear={(nuevo, guardado) => {
+          alCrear={(nuevo, problema) => {
             setElegido(nuevo.numero)
-            setAviso(guardado ? `Se creó a ${nuevo.nombre}.` : 'No se pudo guardar en este equipo: se perderá al recargar.')
+            setAviso(problema ?? `Se creó a ${nuevo.nombre}.`)
             cerrar()
           }}
         />
@@ -140,7 +151,13 @@ function PantallaSocios() {
           socio={socio}
           numero={socio.numero}
           alCerrar={cerrar}
-          alGuardar={(cambiado) => guardar([cambiado], `Se guardó a ${cambiado.nombre}.`)}
+          alGuardar={async (cambiado) => {
+            const fallo = await actualizarSocio(cambiado)
+            if (fallo) return fallo
+            setAviso(`Se guardó a ${cambiado.nombre}.`)
+            cerrar()
+            return null
+          }}
         />
       )}
 
@@ -148,8 +165,8 @@ function PantallaSocios() {
         <DialogoCobro
           socio={socio}
           alCerrar={cerrar}
-          alCobrar={(medio) => {
-            setAviso(cobrar(socio, medio) ? `Pago de ${socio.nombre} registrado.` : 'No se pudo guardar el pago en este equipo.')
+          alCobrado={() => {
+            setAviso(`Pago de ${socio.nombre} registrado.`)
             cerrar()
           }}
         />
@@ -162,7 +179,12 @@ function PantallaSocios() {
             <button type="button" onClick={cerrar} className={boton}>
               Cancelar
             </button>
-            <button type="button" onClick={() => guardar([{ ...socio, baja: hoy() }], `${socio.nombre} quedó inactivo.`)} className={botonRojo}>
+            <button
+              type="button"
+              disabled={enviando}
+              onClick={() => void enviar(() => actualizarSocio({ ...socio, baja: hoy() }), `${socio.nombre} quedó inactivo.`)}
+              className={botonRojo}
+            >
               Dar de baja
             </button>
           </div>
@@ -190,8 +212,8 @@ function PantallaSocios() {
             </button>
             <button
               type="button"
-              disabled={abierto.resultado.socios.length === 0}
-              onClick={() => guardar(abierto.resultado.socios, `Importación lista: ${abierto.resultado.socios.length} socios.`)}
+              disabled={enviando || abierto.resultado.socios.length === 0}
+              onClick={() => importarFilas(abierto.resultado)}
               className={botonRojo}
             >
               Importar

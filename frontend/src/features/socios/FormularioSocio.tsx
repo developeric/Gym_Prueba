@@ -5,30 +5,39 @@ import { diasDesdeHoy, hoy } from '../../lib/fechas'
 import { pesos } from '../../lib/formato'
 import type { Medio } from '../caja/datos'
 import { precios } from './cuotas'
+import { esDni, limpiarDni } from './dni'
 import SelectorMedio from './SelectorMedio'
-import { planes, type Plan, type Socio } from './tipos'
+import SelectorPlan from './SelectorPlan'
+import type { Plan, Socio } from './tipos'
 
 interface Props {
   socio: Socio | null
   numero: number
-  alGuardar: (socio: Socio, cobrarAhora: boolean, medio: Medio) => void
+  /** Devuelve el mensaje de error, o null si se guardó. */
+  alGuardar: (socio: Socio, medio: Medio) => Promise<string | null>
   alCerrar: () => void
 }
 
-/** Alta con nombre, teléfono y plan; al editar se puede corregir además el vencimiento. */
+/** Alta con cobro incluido; al editar se puede corregir además el vencimiento. */
 function FormularioSocio({ socio, numero, alGuardar, alCerrar }: Props) {
   const [plan, setPlan] = useState<Plan>(socio?.plan ?? '6 días')
   const [medio, setMedio] = useState<Medio>('Efectivo')
+  const [error, setError] = useState('')
+  const [enviando, setEnviando] = useState(false)
 
-  const enviar = (e: FormEvent<HTMLFormElement>) => {
+  const enviar = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const datos = new FormData(e.currentTarget)
     const nombre = String(datos.get('nombre')).trim()
-    if (!nombre) return
-    const boton = (e.nativeEvent as SubmitEvent).submitter
-    alGuardar(
+    const dni = limpiarDni(String(datos.get('dni')))
+    if (!nombre || enviando) return
+    if (!esDni(dni)) return setError('El DNI debe tener entre 6 y 9 números.')
+    setError('')
+    setEnviando(true)
+    const fallo = await alGuardar(
       {
         numero,
+        dni,
         nombre,
         telefono: String(datos.get('telefono')).trim(),
         plan,
@@ -36,33 +45,33 @@ function FormularioSocio({ socio, numero, alGuardar, alCerrar }: Props) {
         vencimiento: socio ? String(datos.get('vencimiento')) : diasDesdeHoy(-1),
         ultimoPago: socio?.ultimoPago ?? '',
         alta: socio ? socio.alta : hoy(),
+        baja: socio?.baja,
       },
-      boton?.getAttribute('value') === 'cobrar',
       medio,
     )
+    // Si se guardó, quien abrió el formulario lo cierra.
+    if (fallo) {
+      setError(fallo)
+      setEnviando(false)
+    }
   }
 
   return (
     <Dialogo titulo={socio ? `Editar cliente N.º ${numero}` : `Nuevo cliente N.º ${numero}`} alCerrar={alCerrar}>
-      <form onSubmit={enviar} className="flex flex-col gap-4">
+      <form onSubmit={enviar} className="flex flex-col gap-3">
         <label className="flex flex-col gap-1 text-sm text-gris">
           Nombre y apellido
           <input name="nombre" required pattern=".*\S.*" defaultValue={socio?.nombre} className={campo} />
         </label>
         <label className="flex flex-col gap-1 text-sm text-gris">
+          DNI
+          <input name="dni" required inputMode="numeric" autoComplete="off" defaultValue={socio?.dni} className={campo} />
+        </label>
+        <label className="flex flex-col gap-1 text-sm text-gris">
           Teléfono
           <input name="telefono" type="tel" required defaultValue={socio?.telefono} className={campo} />
         </label>
-        <label className="flex flex-col gap-1 text-sm text-gris">
-          Plan
-          <select value={plan} onChange={(e) => setPlan(planes.find((p) => p === e.target.value) ?? plan)} className={campo}>
-            {planes.map((p) => (
-              <option key={p} value={p}>
-                {p === 'Diario' ? 'Diario (pase por el día)' : `${p} por semana`} · {pesos(precios[p])}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SelectorPlan plan={plan} alCambiar={setPlan} />
         {socio && (
           <label className="flex flex-col gap-1 text-sm text-gris">
             Vencimiento de la cuota
@@ -70,24 +79,16 @@ function FormularioSocio({ socio, numero, alGuardar, alCerrar }: Props) {
           </label>
         )}
         {!socio && <SelectorMedio medio={medio} alCambiar={setMedio} />}
+        <p role="alert" className="font-bold text-alerta empty:hidden">
+          {error}
+        </p>
         <div className="flex flex-wrap justify-end gap-3">
           <button type="button" onClick={alCerrar} className={boton}>
             Cancelar
           </button>
-          {socio ? (
-            <button type="submit" className={botonRojo}>
-              Guardar cambios
-            </button>
-          ) : (
-            <>
-              <button type="submit" value="cobrar" className={botonRojo}>
-                Crear y cobrar {pesos(precios[plan])}
-              </button>
-              <button type="submit" value="sin-cobrar" className={boton}>
-                Crear sin cobrar
-              </button>
-            </>
-          )}
+          <button type="submit" disabled={enviando} className={botonRojo}>
+            {socio ? 'Guardar cambios' : `Crear y cobrar ${pesos(precios[plan])}`}
+          </button>
         </div>
       </form>
     </Dialogo>

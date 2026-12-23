@@ -47,7 +47,7 @@ leer y un archivo `gimnasio-respaldo-AAAA-MM-DD.json`. En la nueva, **Ajustes �
 
 - Se entra con DNI y contraseña. En cada PC hay que crear `frontend/.env.local` con `VITE_SUPABASE_URL` y
   `VITE_SUPABASE_PUBLISHABLE_KEY` (están en el panel de Supabase). Sin ese archivo la app no abre.
-- El dueño puede ver la app como otro rol desde el engranaje (**Ajustes**). Los datos todavía se guardan en el navegador.
+- El dueño puede ver la app como otro rol desde el engranaje (**Ajustes**). Socios y pagos están en Supabase; caja, asistencia, clases y rutinas, en el navegador.
 - La vista de socio es la de "Tomás Vega" y la de profesor, la de "Ana Ruiz" (ejemplos).
 - El historial de meses anteriores en Reportes es inventado (`frontend/src/features/reportes/datos.ts`).
 - Blender (modelos 3D) se configura aparte en cada PC; los pasos están en `Estado.md`.

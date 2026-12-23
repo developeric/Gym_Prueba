@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react'
+import Desplegable from '../../components/Desplegable'
 import Dialogo from '../../components/Dialogo'
 import { boton, botonRojo, campo } from '../../components/estilos'
-import { grupos, sugeridos, type Ejercicio, type Grupo } from './datos'
+import CampoEjercicio from './CampoEjercicio'
+import { grupos, type Ejercicio, type Grupo } from './datos'
 
 function FormularioEjercicio({ alAgregar, alCerrar }: { alAgregar: (e: Ejercicio) => void; alCerrar: () => void }) {
   const [grupo, setGrupo] = useState<Grupo>('Pecho')
@@ -29,33 +31,8 @@ function FormularioEjercicio({ alAgregar, alCerrar }: { alAgregar: (e: Ejercicio
   return (
     <Dialogo titulo="Agregar ejercicio" alCerrar={alCerrar}>
       <form onSubmit={enviar} className="flex flex-col gap-4">
-        <label className="flex flex-col gap-1 text-sm text-gris">
-          Ejercicio
-          <input
-            name="nombre"
-            required
-            pattern=".*\S.*"
-            list="ejercicios"
-            onChange={(e) => {
-              const conocido = sugeridos.find(([n]) => n === e.target.value)
-              if (conocido) setGrupo(conocido[1])
-            }}
-            className={campo}
-          />
-          <datalist id="ejercicios">
-            {sugeridos.map(([n]) => (
-              <option key={n} value={n} />
-            ))}
-          </datalist>
-        </label>
-        <label className="flex flex-col gap-1 text-sm text-gris">
-          Músculos
-          <select value={grupo} onChange={(e) => setGrupo(grupos.find((g) => g === e.target.value) ?? grupo)} className={campo}>
-            {grupos.map((g) => (
-              <option key={g}>{g}</option>
-            ))}
-          </select>
-        </label>
+        <CampoEjercicio alReconocer={setGrupo} />
+        <Desplegable etiqueta="Músculos" opciones={grupos.map((g) => ({ valor: g, texto: g }))} valor={grupo} alCambiar={setGrupo} />
         <div className="grid grid-cols-3 gap-3">
           {numero('series', 'Series', 3, 1)}
           {numero('repeticiones', 'Repeticiones', 12, 1)}

@@ -39,8 +39,8 @@ function InicioRol({ rol }: { rol: Exclude<Rol, 'dueno'> }) {
       {creando && (
         <AltaCliente
           alCerrar={() => setCreando(false)}
-          alCrear={(socio, guardado) => {
-            setAviso(guardado ? `Se creó a ${socio.nombre}, cliente N.º ${socio.numero}.` : 'No se pudo guardar en este equipo.')
+          alCrear={(socio, problema) => {
+            setAviso(problema ?? `Se creó a ${socio.nombre}, cliente N.º ${socio.numero}.`)
             setCreando(false)
           }}
         />

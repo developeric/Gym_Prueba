@@ -6,7 +6,6 @@ import { boton, campo } from '../../components/estilos'
 import { conTransicion } from '../../lib/animaciones'
 import { useSocios, useTodosLosSocios } from '../socios/almacen'
 import { estadoDe } from '../socios/cuotas'
-import { cobrar } from '../socios/pagos'
 import DialogoCobro from '../socios/DialogoCobro'
 import type { Socio } from '../socios/tipos'
 import { avisoDeHorario } from '../../lib/horario'
@@ -19,11 +18,11 @@ const POR_PAGINA = 10
 const hora = new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false })
 const sinAcentos = (texto: string) => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
-/** Un número coincide solo con ese socio; un texto, con los nombres que lo contienen. */
+/** Un número coincide solo con el socio de ese número o DNI; un texto, con los nombres que lo contienen. */
 function buscar(socios: Socio[], texto: string): Socio[] {
   const buscado = sinAcentos(texto.trim())
   if (!buscado) return []
-  if (/^\d+$/.test(buscado)) return socios.filter((s) => s.numero === Number(buscado))
+  if (/^\d+$/.test(buscado)) return socios.filter((s) => s.numero === Number(buscado) || s.dni === buscado)
   return socios.filter((s) => sinAcentos(s.nombre).includes(buscado))
 }
 
@@ -77,7 +76,7 @@ function PantallaAsistencia() {
           autoFocus
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
-          placeholder="Escribe nombre o número de socio y presiona Enter"
+          placeholder="Escribe nombre, DNI o número de socio y presiona Enter"
           aria-label="Registrar ingreso"
           className={`${campo} bg-superficie py-5 text-xl`}
         />
@@ -136,10 +135,7 @@ function PantallaAsistencia() {
         <DialogoCobro
           socio={socio}
           alCerrar={() => setCobrando(false)}
-          alCobrar={(medio) => {
-            cobrar(socio, medio)
-            setCobrando(false)
-          }}
+          alCobrado={() => setCobrando(false)}
         />
       )}
 

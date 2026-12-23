@@ -3,6 +3,8 @@ export type Plan = (typeof planes)[number]
 
 export interface Socio {
   numero: number
+  /** Solo números; vacío si no se cargó. */
+  dni: string
   nombre: string
   telefono: string
   plan: Plan

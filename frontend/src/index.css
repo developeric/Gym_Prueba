@@ -13,6 +13,12 @@
   --color-linea: #e4e5e8;
   --color-fondo: #f4f4f5;
   --color-superficie: #ffffff;
+  /* Fondo de las ventanas y de los campos; dentro de una ventana el campo pasa a blanco. */
+  --color-modal: #e9eaed;
+  --color-campo: #f4f4f5;
+  /* Lo que está bajo el cursor en los menús desplegables. */
+  --color-resalte: #1a1b1e;
+  --color-sobre-resalte: #ffffff;
   --color-menu: #ffffff;
   --color-degradado: #e4e5e8;
   --color-alerta: #c8102e;
@@ -27,12 +33,26 @@
   --color-linea: #2a2b30;
   --color-fondo: #08080a;
   --color-superficie: #151518;
+  --color-modal: #151518;
+  --color-campo: #08080a;
+  --color-resalte: #34363d;
+  --color-sobre-resalte: #ffffff;
   --color-menu: #101012;
   --color-degradado: #08080a;
   --color-alerta: #ff5c72;
 }
 
 @layer base {
+  /* Con una ventana abierta el fondo no se desplaza. El hueco de la barra se reserva para que no salte. */
+  html {
+    scrollbar-gutter: stable;
+  }
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+  dialog {
+    overscroll-behavior: contain;
+  }
   body {
     background: var(--color-fondo);
     color: var(--color-tinta);

@@ -29,7 +29,7 @@ function ListaSocios({ socios, elegido, alElegir }: Props) {
   // Al escribir se busca entre todos, sin importar el filtro. Los inactivos van al final.
   const visibles = socios
     .filter((s) => {
-      if (buscado) return sinAcentos(`${s.numero} ${s.nombre} ${s.telefono}`).includes(buscado)
+      if (buscado) return sinAcentos(`${s.numero} ${s.dni} ${s.nombre} ${s.telefono}`).includes(buscado)
       if (filtro === 'Todos') return true
       return filtro === 'Inactivos' ? Boolean(s.baja) : !s.baja && estadoDe(s) === filtro
     })
@@ -74,7 +74,7 @@ function ListaSocios({ socios, elegido, alElegir }: Props) {
             setBusqueda(e.target.value)
             setPagina(1)
           }}
-          placeholder="Nombre, número o teléfono"
+          placeholder="Nombre, DNI, número o teléfono"
           aria-label="Buscar socio"
           className={`${campo} min-w-0 flex-1 lg:basis-56 bg-superficie`}
         />
@@ -91,11 +91,14 @@ function ListaSocios({ socios, elegido, alElegir }: Props) {
           <button type="button" aria-expanded={desplegado} onClick={() => setDesplegado(!desplegado)} className={`${boton} py-3`}>
             {filtro === 'Todos' ? 'Filtros' : nombreDe(filtro)} ▾
           </button>
-          {desplegado && (
-            <div role="group" aria-label="Filtrar por cuota" className="entrada-filas absolute right-0 z-20 mt-2 flex w-48 flex-col gap-1 rounded-xl border border-linea bg-superficie p-2 shadow-lg">
-              {opciones}
-            </div>
-          )}
+          <div
+            role="group"
+            aria-label="Filtrar por cuota"
+            data-abierto={desplegado}
+            className="menu-plegable absolute right-0 z-20 mt-2 flex w-48 flex-col gap-1 rounded-xl border border-linea bg-superficie p-2 shadow-lg [&>button:hover]:bg-resalte [&>button:hover]:text-sobre-resalte"
+          >
+            {opciones}
+          </div>
         </div>
         <div role="group" aria-label="Filtrar por cuota" className="hidden flex-wrap gap-1 lg:flex">
           {opciones}

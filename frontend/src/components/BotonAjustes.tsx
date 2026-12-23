@@ -6,8 +6,9 @@ import { cerrarSesion } from '../features/sesion/sesion'
 import type { Usuario } from '../features/sesion/useSesion'
 import BotonAnimaciones from './BotonAnimaciones'
 import BotonTema from './BotonTema'
+import Desplegable from './Desplegable'
 import Dialogo from './Dialogo'
-import { boton, campo } from './estilos'
+import { boton } from './estilos'
 
 /** El engranaje del encabezado: animaciones, modo y cierre de sesión. */
 function BotonAjustes({ rol, usuario }: { rol: Rol; usuario: Usuario }) {
@@ -36,23 +37,16 @@ function BotonAjustes({ rol, usuario }: { rol: Rol; usuario: Usuario }) {
             </p>
             {/* Provisorio: el dueño revisa cómo ve la app cada rol. */}
             {usuario.rol === 'dueno' && (
-              <label className="flex w-full flex-col gap-1 text-sm text-gris">
-                Ver como
-                <select
-                  value={rol}
-                  onChange={(e) => {
-                    window.location.hash = enlace(e.target.value as Rol)
-                    cerrar()
-                  }}
-                  className={campo}
-                >
-                  {(Object.keys(nombresDeRol) as Rol[]).map((r) => (
-                    <option key={r} value={r}>
-                      {nombresDeRol[r]}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <Desplegable
+                etiqueta="Ver como"
+                opciones={(Object.keys(nombresDeRol) as Rol[]).map((r) => ({ valor: r, texto: nombresDeRol[r] }))}
+                valor={rol}
+                alCambiar={(r) => {
+                  window.location.hash = enlace(r)
+                  cerrar()
+                }}
+                className="w-full"
+              />
             )}
             <BotonAnimaciones />
             <BotonTema conTexto />

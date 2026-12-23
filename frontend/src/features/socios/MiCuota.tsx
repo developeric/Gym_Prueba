@@ -8,7 +8,7 @@ import HistorialPagos from './HistorialPagos'
 
 function MiCuota() {
   const socio = useSocios().find((s) => s.numero === SOCIO_DEMO)
-  if (!socio) return <p className="text-gris">El cliente de ejemplo está dado de baja.</p>
+  if (!socio) return <p className="text-gris">Esta vista muestra al cliente N.º {SOCIO_DEMO}, que todavía no existe o está dado de baja.</p>
 
   const estado = estadoDe(socio)
   const diario = socio.plan === 'Diario'

@@ -9,9 +9,9 @@ En una PC donde todavía no se cargaron, antes de cualquier otra tarea:
 1. Pedir al usuario el archivo `gimnasio-respaldo-AAAA-MM-DD.json` (lo baja en la otra PC con
    **Ajustes → Descargar todo**). No está en el repositorio porque tiene datos de clientes.
 2. Instalar y arrancar la app (`npm install`, `npm run dev`).
-3. Cargarlo con el rol de dueño en **Ajustes → Cargar copia** y confirmar. Si Claude controla el
+3. Cargarlo con el rol de dueño en **Ajustes → Cargar copia** y confirmar (socios y pagos ya no salen de ahí: están en Supabase). Si Claude controla el
    navegador, avisar antes que reemplaza los datos de ese equipo.
-4. Verificar que aparezcan los clientes y la caja, y marcar la casilla de abajo sin subirla al repositorio.
+4. Verificar que aparezca la caja, y marcar la casilla de abajo sin subirla al repositorio.
 
 - [ ] Datos cargados en esta PC
 
@@ -29,12 +29,14 @@ El código está en https://github.com/developeric/Gym_Prueba. Para retomarlo en
 - [x] Documentos del proyecto y skill `impeccable` en `.claude/`
 - [x] Proyecto separado en `frontend/` (la app) y `backend/` (Supabase), con los comandos desde la raíz
 - [x] Estilo "Estudio" (blanco, gris y rojo), modo claro y oscuro, animaciones que se pueden apagar
+- [x] Desplegables con el estilo de la app, ventanas grises y mancuerna de carga
 
-### Funciones (datos guardados en el navegador)
+### Funciones (socios y pagos en Supabase; el resto en el navegador)
 - [x] Cuatro roles: dueño, recepción, profesor y socio (se cambian desde Ajustes, provisorio)
 - [x] Panel del dueño: pagos del mes con mancuerna 3D, socios activos e inactivos, ingresos y vencidas
 - [x] Socios: alta, edición, baja y reactivación, búsqueda, filtros, historial de pagos, importar y exportar Excel
 - [x] Planes: Diario $10.000, 3 días $30.000, 6 días $50.000
+- [x] Todo alta de cliente desde la app cobra el primer pago; para cargar clientes que ya pagaron, importar Excel
 - [x] Asistencia: ingreso desde recepción y modo autoservicio, aviso de cuota vencida
 - [x] Clases sin cupo por día; el profesor tilda quién asistió. No se pueden quitar clases
 - [x] Rutinas por cliente con figura 3D simple
@@ -59,7 +61,8 @@ El código está en https://github.com/developeric/Gym_Prueba. Para retomarlo en
    - [x] Pantalla de ingreso (DNI y contraseña), sesión abierta y rol según la cuenta, para el personal
    - [x] SQL de las cuentas de socios (`..._cuentas_de_socios.sql`), probado en local
    - [x] Ese SQL aplicado en Supabase (2026-12-23)
-   - [ ] Conectar la app: DNI en socios y datos reales (primero socios y cobros; después caja, asistencia, clases y rutinas)
+   - [x] Socios y cobros conectados a Supabase, con DNI obligatorio (falta probarlo en el proyecto real)
+   - [ ] Conectar caja, asistencia (autoservicio por DNI), clases y rutinas: hoy siguen en el navegador, con ejemplos
    - [ ] Entrada del socio a su cuota, rutina y clases (hoy su cuenta no tiene acceso)
    - [ ] Clave para salir del autoservicio
    - [ ] Función para crear cuentas (personal y socios) y restablecer contraseñas

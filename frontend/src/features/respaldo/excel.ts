@@ -65,8 +65,8 @@ export function armarHojas(t: Todo) {
   return [
     hoja(
       'Clientes',
-      [['Número', 8], ['Nombre', 28], ['Teléfono', 18], ['Plan', 10], ['Cuota', 10], ['Estado', 12], ['Vencimiento', 14], ['Último pago', 14], ['Alta', 12], ['Baja', 12]],
-      t.socios.map((s) => [s.numero, s.nombre, s.telefono, s.plan, precios[s.plan], s.baja ? 'Inactivo' : estadoDe(s), fecha(s.vencimiento), fecha(s.ultimoPago), fecha(s.alta ?? ''), fecha(s.baja ?? '')]),
+      [['Número', 8], ['DNI', 12], ['Nombre', 28], ['Teléfono', 18], ['Plan', 10], ['Cuota', 10], ['Estado', 12], ['Vencimiento', 14], ['Último pago', 14], ['Alta', 12], ['Baja', 12]],
+      t.socios.map((s) => [s.numero, s.dni, s.nombre, s.telefono, s.plan, precios[s.plan], s.baja ? 'Inactivo' : estadoDe(s), fecha(s.vencimiento), fecha(s.ultimoPago), fecha(s.alta ?? ''), fecha(s.baja ?? '')]),
     ),
     movimientos('Ingresos', 'ingreso'),
     movimientos('Egresos', 'egreso'),

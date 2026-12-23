@@ -8,6 +8,7 @@ import MiCuota from './features/socios/MiCuota'
 import BarraInferior from './components/BarraInferior'
 import BotonAjustes from './components/BotonAjustes'
 import BarraLateral from './components/BarraLateral'
+import Cargando from './components/Cargando'
 import BotonContacto from './components/BotonContacto'
 import BotonTema from './components/BotonTema'
 import SeccionPendiente from './components/SeccionPendiente'
@@ -18,12 +19,13 @@ import AvisoSesion from './features/sesion/AvisoSesion'
 import PantallaIngreso from './features/sesion/PantallaIngreso'
 import { useSesion, type Usuario } from './features/sesion/useSesion'
 import PantallaSocios from './features/socios/PantallaSocios'
+import { useDatosDeSocios } from './features/socios/useDatosDeSocios'
 import { fechaDeHoy } from './lib/formato'
 
 function App() {
   const sesion = useSesion()
 
-  if (sesion.estado === 'cargando') return <p className="grid min-h-dvh place-items-center text-gris">Cargando…</p>
+  if (sesion.estado === 'cargando') return <Cargando className="min-h-dvh" />
   if (sesion.estado === 'afuera') return <PantallaIngreso />
   if (sesion.estado !== 'adentro') return <AvisoSesion fallo={sesion.estado === 'error'} />
   return <Gimnasio usuario={sesion.usuario} />
@@ -31,11 +33,15 @@ function App() {
 
 function Gimnasio({ usuario }: { usuario: Usuario }) {
   const { rol, seccion } = useRuta(usuario.rol)
+  const datos = useDatosDeSocios(usuario.rol)
 
   useEffect(() => {
     document.title = `${seccion.nombre} · Tu gimnasio`
     window.scrollTo(0, 0)
   }, [seccion])
+
+  if (datos.estado === 'cargando') return <Cargando className="min-h-dvh" />
+  if (datos.estado === 'error') return <AvisoSesion fallo alReintentar={datos.reintentar} />
 
   return (
     <div className="flex min-h-screen">

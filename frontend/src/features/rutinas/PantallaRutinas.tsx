@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Desplegable from '../../components/Desplegable'
 import { campo } from '../../components/estilos'
 import Paginacion from '../../components/Paginacion'
 import { conTransicion } from '../../lib/animaciones'
@@ -21,21 +22,15 @@ function PantallaRutinas() {
 
   return (
     <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <select
-        aria-label="Cliente"
-        value={socio?.numero ?? ''}
-        onChange={(e) => setElegido(Number(e.target.value))}
-        className={`${campo} lg:hidden`}
-      >
-        <option value="" disabled>
-          Elige un cliente
-        </option>
-        {socios.map((s) => (
-          <option key={s.numero} value={s.numero}>
-            {s.nombre}
-          </option>
-        ))}
-      </select>
+      <Desplegable
+        etiqueta="Cliente"
+        sinTitulo
+        indicacion="Elige un cliente"
+        opciones={socios.map((s) => ({ valor: s.numero, texto: s.nombre }))}
+        valor={socio?.numero}
+        alCambiar={setElegido}
+        className="lg:hidden"
+      />
       <section aria-label="Clientes" className="hidden lg:flex flex-col gap-2 rounded-2xl bg-superficie p-3">
         <input
           type="search"

@@ -30,6 +30,10 @@ Manrope (servida desde la app). Títulos y cifras en 800; texto en 400–500.
 - Superficies `rounded-2xl` / `rounded-3xl`, sin bordes. Sombra solo en la pieza destacada.
 - Componentes compartidos: `Panel`, `Lista`, `Indicadores`, `IconoSeccion`.
 - Iconos SVG propios, trazo 1.8.
+- Nada de `<select>` del navegador: usar `Desplegable`.
+- Menús desplegables: lo que está bajo el cursor se oscurece (`resalte`) y entran y salen con fundido (clase `menu-plegable` para los que no son `Desplegable`).
+- Ventanas (`Dialogo`): fondo gris (`modal`) con campos blancos; en modo oscuro, campos negros.
+- Mientras algo carga: `Cargando` (mancuerna que sube y baja).
 
 ## Movimiento (`frontend/src/animaciones.css`)
 

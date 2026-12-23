@@ -1,3 +1,4 @@
+import Cargando from '../../components/Cargando'
 import { lazy, Suspense, useState } from 'react'
 import Pestanas from '../../components/Pestanas'
 import { botonRojo } from '../../components/estilos'
@@ -74,7 +75,7 @@ function Rutina({ numero, nombre, editable }: { numero: number; nombre: string; 
 
       <section aria-label="Músculos" className="rounded-2xl xl:sticky xl:top-4 bg-superficie p-4 text-center">
         <p className="font-bold">{activos.length > 0 ? activos.join(', ') : 'Sin músculos marcados'}</p>
-        <Suspense fallback={<p className="h-96 pt-40 xl:h-[32rem] text-gris">Cargando figura 3D…</p>}>
+        <Suspense fallback={<Cargando texto="Cargando figura 3D…" className="h-96 xl:h-[32rem]" />}>
           <Cuerpo3D activos={activos} />
         </Suspense>
         <p className="text-sm text-gris">Arrastra para girar</p>

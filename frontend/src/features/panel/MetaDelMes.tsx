@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react'
+import Cargando from '../../components/Cargando'
 import { pesos } from '../../lib/formato'
 import { useEsCelular } from '../../lib/useEsCelular'
 import { useSocios } from '../socios/almacen'
@@ -30,7 +31,7 @@ function MetaDelMes() {
       </div>
       {/* En el celular manda la cifra: la mancuerna no se carga. */}
       {!celular && (
-        <Suspense fallback={<p className="self-center text-center text-gris">Cargando modelo 3D…</p>}>
+        <Suspense fallback={<Cargando texto="Cargando modelo 3D…" />}>
           <Mancuerna3D />
         </Suspense>
       )}
