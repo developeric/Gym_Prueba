@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { cargarIngresos, vaciarIngresos } from '../asistencia/almacen'
+import { cargarCaja, vaciarCaja } from '../caja/almacen'
 import { cargarSocios, vaciarSocios } from '../socios/almacen'
 import { cargarPagos, vaciarPagos } from '../socios/pagos'
 import type { Usuario } from './useSesion'
 
-/** Trae socios, pagos e ingresos al entrar y al volver a la ventana; al salir los borra de la memoria. */
+/** Trae socios, pagos, ingresos y caja al entrar y al volver a la ventana; al salir los borra de la memoria. */
 export function useDatos(rol: Usuario['rol']) {
   const [estado, setEstado] = useState<'cargando' | 'listo' | 'error'>('cargando')
   const [intento, setIntento] = useState(0)
@@ -12,7 +13,7 @@ export function useDatos(rol: Usuario['rol']) {
   useEffect(() => {
     let vigente = true
     const profesor = rol === 'profesor'
-    const traer = () => Promise.all([cargarSocios(profesor), ...(profesor ? [] : [cargarPagos(), cargarIngresos()])])
+    const traer = () => Promise.all([cargarSocios(profesor), ...(profesor ? [] : [cargarPagos(), cargarIngresos(), cargarCaja()])])
     traer().then(
       () => vigente && setEstado('listo'),
       () => vigente && setEstado('error'),
@@ -26,6 +27,7 @@ export function useDatos(rol: Usuario['rol']) {
       vaciarSocios()
       vaciarPagos()
       vaciarIngresos()
+      vaciarCaja()
     }
   }, [rol, intento])
 

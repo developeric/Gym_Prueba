@@ -1,7 +1,12 @@
 import { aTexto } from '../../lib/fechas'
 import { dias } from '../../lib/semana'
 import type { Linea } from '../caja/almacen'
-import type { Visita } from './datos'
+
+export interface Visita {
+  /** AAAA-MM-DD */
+  fecha: string
+  hora: number
+}
 
 const corto = new Intl.DateTimeFormat('es-AR', { month: 'short' })
 const largo = new Intl.DateTimeFormat('es-AR', { month: 'long' })

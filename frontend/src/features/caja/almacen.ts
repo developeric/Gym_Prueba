@@ -1,40 +1,90 @@
-import { crearAlmacen } from '../../lib/almacenLocal'
+import { crearAlmacenRemoto, todasLasFilas } from '../../lib/almacenRemoto'
+import { hoy } from '../../lib/fechas'
+import { supabase } from '../../lib/supabase'
 import { useTodosLosSocios } from '../socios/almacen'
 import { usePagos } from '../socios/pagos'
-import { medios, movimientosDeEjemplo, type Cierre, type Medio, type Movimiento, type Tipo } from './datos'
+import type { Cierre, Medio, Movimiento, Tipo } from './datos'
 
-const esObjeto = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null
+interface FilaMovimiento {
+  id: string
+  tipo: Tipo
+  concepto: string
+  categoria: string
+  monto: number
+  medio: Medio
+  fecha: string
+  hora: string
+  /** Faltan hasta aplicar la migración de anulaciones. */
+  anulado_en?: string | null
+  anulado_nombre?: string | null
+}
 
-const esMovimiento = (x: unknown) =>
-  esObjeto(x) &&
-  (x.tipo === 'ingreso' || x.tipo === 'egreso') &&
-  medios.some((m) => m === x.medio) &&
-  typeof x.monto === 'number' &&
-  ['id', 'concepto', 'categoria', 'fecha', 'hora'].every((c) => typeof x[c] === 'string')
+const movimientos = crearAlmacenRemoto<Movimiento>()
+const cierres = crearAlmacenRemoto<Cierre>()
 
-const esCierre = (x: unknown) =>
-  esObjeto(x) && typeof x.fecha === 'string' && ['cambioInicial', 'contado', 'esperado'].every((c) => typeof x[c] === 'number')
+function cargarMovimientos(): Promise<void> {
+  return movimientos.cargar(async () => {
+    const filas = await todasLasFilas<FilaMovimiento>((desde, hasta) => supabase.from('movimientos').select('*').order('fecha').order('id').range(desde, hasta))
+    return filas.map((f) => ({
+      id: f.id,
+      tipo: f.tipo,
+      concepto: f.concepto,
+      categoria: f.categoria,
+      monto: f.monto,
+      medio: f.medio,
+      fecha: f.fecha,
+      hora: f.hora.slice(0, 5),
+      anulado: f.anulado_en ? { nombre: f.anulado_nombre ?? '', momento: Date.parse(f.anulado_en) } : undefined,
+    }))
+  })
+}
 
-const movimientos = crearAlmacen(
-  'movimientos',
-  (d: unknown): d is Movimiento[] => Array.isArray(d) && d.every(esMovimiento),
-  movimientosDeEjemplo,
-)
-const cierres = crearAlmacen('cierres', (d: unknown): d is Cierre[] => Array.isArray(d) && d.every(esCierre), () => [])
+/** Del más reciente al más antiguo. */
+function cargarCierres(): Promise<void> {
+  return cierres.cargar(async () => {
+    const filas = await todasLasFilas<{ fecha: string; cambio_inicial: number; contado: number; esperado: number }>((desde, hasta) =>
+      supabase.from('cierres').select('fecha, cambio_inicial, contado, esperado').order('fecha', { ascending: false }).range(desde, hasta),
+    )
+    return filas.map((f) => ({ fecha: f.fecha, cambioInicial: f.cambio_inicial, contado: f.contado, esperado: f.esperado }))
+  })
+}
+
+export const cargarCaja = () => Promise.all([cargarMovimientos(), cargarCierres()])
+
+export function vaciarCaja(): void {
+  movimientos.vaciar()
+  cierres.vaciar()
+}
 
 export const useCierres = cierres.useValor
 
-export function agregarMovimiento(movimiento: Omit<Movimiento, 'id'>): void {
-  movimientos.cambiar((lista) => [...lista, { ...movimiento, id: crypto.randomUUID() }])
+const fallo = (error: { code?: string }) =>
+  error.code === '42501' ? 'Tu cuenta no tiene permiso para hacer esto.' : 'No se pudo guardar. Revisa internet y vuelve a probar.'
+
+/** Devuelven el mensaje de error, o null si se guardó. La fecha y la hora las pone la base. */
+export async function agregarMovimiento({ tipo, concepto, categoria, monto, medio }: Omit<Movimiento, 'id' | 'fecha' | 'hora' | 'anulado'>): Promise<string | null> {
+  const { error } = await supabase.from('movimientos').insert({ tipo, concepto, categoria, monto, medio })
+  if (error) return fallo(error)
+  await cargarMovimientos().catch(() => {})
+  return null
 }
 
-export function quitarMovimiento(id: string): void {
-  movimientos.cambiar((lista) => lista.filter((m) => m.id !== id))
+export async function anularMovimiento(id: string): Promise<string | null> {
+  const { error } = await supabase.rpc('anular_movimiento', { p_id: id })
+  if (error) return fallo(error)
+  await cargarMovimientos().catch(() => {})
+  return null
 }
 
-/** Un cierre por día: volver a cerrar reemplaza el anterior. */
-export function guardarCierre(cierre: Cierre): void {
-  cierres.cambiar((lista) => [cierre, ...lista.filter((c) => c.fecha !== cierre.fecha)].sort((a, b) => b.fecha.localeCompare(a.fecha)))
+/** Un cierre por día: volver a cerrar reemplaza el de hoy. */
+export async function guardarCierre({ cambioInicial, contado, esperado }: Omit<Cierre, 'fecha'>): Promise<string | null> {
+  const fila = { cambio_inicial: cambioInicial, contado, esperado }
+  let { error } = await supabase.from('cierres').insert(fila)
+  // 23505: hoy ya estaba cerrada.
+  if (error?.code === '23505') ({ error } = await supabase.from('cierres').update(fila).eq('fecha', hoy()).select('fecha').single())
+  if (error) return fallo(error)
+  await cargarCierres().catch(() => {})
+  return null
 }
 
 export interface Linea {
@@ -46,12 +96,13 @@ export interface Linea {
   medio: Medio
   fecha: string
   hora: string
-  /** Cargado a mano, se puede quitar. */
+  /** Cargado a mano, se puede anular. */
   manual: boolean
+  anulado?: Movimiento['anulado']
 }
 
-/** Cobros de cuotas y movimientos cargados a mano, del más reciente al más antiguo. */
-export function useLineas(): Linea[] {
+/** Cobros de cuotas y movimientos cargados a mano, anulados incluidos, del más reciente al más antiguo. */
+export function useTodasLasLineas(): Linea[] {
   const socios = useTodosLosSocios()
   const cobros: Linea[] = usePagos().map((p, i) => {
     const socio = socios.find((s) => s.numero === p.numero)
@@ -71,4 +122,9 @@ export function useLineas(): Linea[] {
   return [...cobros, ...manuales].sort((a, b) => `${b.fecha} ${b.hora}`.localeCompare(`${a.fecha} ${a.hora}`))
 }
 
-export const neto = (lineas: Linea[]) => lineas.reduce((suma, l) => suma + (l.tipo === 'ingreso' ? l.monto : -l.monto), 0)
+/** Las que cuentan: sin las anuladas. */
+export function useLineas(): Linea[] {
+  return useTodasLasLineas().filter((l) => !l.anulado)
+}
+
+export const neto = (lineas: Linea[]) => lineas.filter((l) => !l.anulado).reduce((suma, l) => suma + (l.tipo === 'ingreso' ? l.monto : -l.monto), 0)

@@ -2,8 +2,6 @@ import { useState, type FormEvent } from 'react'
 import Desplegable from '../../components/Desplegable'
 import Dialogo from '../../components/Dialogo'
 import { boton, botonRojo, campo } from '../../components/estilos'
-import { hoy } from '../../lib/fechas'
-import { horaActual } from '../../lib/horario'
 import { agregarMovimiento } from './almacen'
 import SelectorMedio from '../socios/SelectorMedio'
 import { categorias, type Medio, type Tipo } from './datos'
@@ -12,19 +10,25 @@ function DialogoMovimiento({ tipo, alCerrar }: { tipo: Tipo; alCerrar: () => voi
   const [categoria, setCategoria] = useState(categorias[tipo][0])
   const [medio, setMedio] = useState<Medio>('Efectivo')
 
-  const enviar = (e: FormEvent<HTMLFormElement>) => {
+  const [error, setError] = useState('')
+  const [enviando, setEnviando] = useState(false)
+
+  const enviar = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (enviando) return
     const datos = new FormData(e.currentTarget)
-    agregarMovimiento({
+    setError('')
+    setEnviando(true)
+    const fallo = await agregarMovimiento({
       tipo,
       concepto: String(datos.get('concepto')).trim(),
       categoria: String(datos.get('categoria')),
       monto: Number(datos.get('monto')),
       medio,
-      fecha: hoy(),
-      hora: horaActual(),
     })
-    alCerrar()
+    if (!fallo) return alCerrar()
+    setError(fallo)
+    setEnviando(false)
   }
 
   return (
@@ -40,11 +44,14 @@ function DialogoMovimiento({ tipo, alCerrar }: { tipo: Tipo; alCerrar: () => voi
           <input name="monto" type="number" required min={1} step={1} className={campo} />
         </label>
         <SelectorMedio medio={medio} alCambiar={setMedio} />
+        <p role="alert" className="font-bold text-alerta empty:hidden">
+          {error}
+        </p>
         <div className="flex justify-end gap-3">
           <button type="button" onClick={alCerrar} className={boton}>
             Cancelar
           </button>
-          <button type="submit" className={botonRojo}>
+          <button type="submit" disabled={enviando} className={botonRojo}>
             Registrar
           </button>
         </div>

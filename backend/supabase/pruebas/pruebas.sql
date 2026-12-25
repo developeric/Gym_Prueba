@@ -153,6 +153,29 @@ set prueba.usuario = '00000000-0000-0000-0000-00000000000e';
 select prueba.igual((select count(*) from public.socios), 0::bigint, 'desactivado no ve socios');
 select prueba.rechaza('select public.cobrar(1, ''Efectivo'')', 'desactivado no cobra');
 
+-- Anulación de movimientos
+reset role;
+set role authenticated;
+set prueba.usuario = '00000000-0000-0000-0000-00000000000d';
+insert into public.movimientos (tipo, concepto, categoria, monto, medio) values ('egreso', 'Para anular', 'Otros', 5, 'Efectivo');
+select prueba.rechaza('delete from public.movimientos', 'ya no se borran movimientos');
+select prueba.rechaza('update public.movimientos set monto = 1', 'no se editan movimientos');
+select prueba.rechaza('insert into public.movimientos (tipo, concepto, categoria, monto, medio, anulado_en) values (''egreso'', ''X'', ''Otros'', 1, ''Efectivo'', now())', 'no se cargan ya anulados');
+set prueba.usuario = '00000000-0000-0000-0000-00000000000f';
+select prueba.rechaza('select public.anular_movimiento(gen_random_uuid())', 'profesor no anula');
+reset role;
+update public.perfiles set activo = true where dni = '22222222';
+set role authenticated;
+set prueba.usuario = '00000000-0000-0000-0000-00000000000e';
+select prueba.rechaza('select public.anular_movimiento((select id from public.movimientos where concepto = ''Ayer''))', 'recepción no anula los de otro día');
+select public.anular_movimiento((select id from public.movimientos where concepto = 'Para anular'));
+select prueba.igual((select anulado_nombre from public.movimientos where concepto = 'Para anular'), 'Recepción Prueba', 'queda quién anuló');
+select prueba.rechaza('select public.anular_movimiento((select id from public.movimientos where concepto = ''Para anular''))', 'no se anula dos veces');
+
+-- Cierre del día: se puede volver a cerrar
+update public.cierres set contado = 11 where fecha = privado.hoy();
+select prueba.igual((select contado from public.cierres where fecha = privado.hoy()), 11, 'vuelve a cerrar la caja de hoy');
+
 -- Socio con cuenta (socio número 1)
 reset role;
 insert into auth.users (id) values ('00000000-0000-0000-0000-000000000020');

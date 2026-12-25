@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 2026-12-23
+Última actualización: 2026-12-25
 
 ## Primero: cargar los datos (Claude, hazlo antes que nada)
 
@@ -31,7 +31,7 @@ El código está en https://github.com/developeric/Gym_Prueba. Para retomarlo en
 - [x] Estilo "Estudio" (blanco, gris y rojo), modo claro y oscuro, animaciones que se pueden apagar
 - [x] Desplegables con el estilo de la app, ventanas grises y mancuerna de carga
 
-### Funciones (socios, pagos e ingresos en Supabase; el resto en el navegador)
+### Funciones (socios, pagos, ingresos y caja en Supabase; el resto en el navegador)
 - [x] Cuatro roles: dueño, recepción, profesor y socio (se cambian desde Ajustes, provisorio)
 - [x] Panel del dueño: pagos del mes con mancuerna 3D, socios activos e inactivos, ingresos y vencidas
 - [x] Socios: alta, edición, baja y reactivación, búsqueda, filtros, historial de pagos, importar y exportar Excel
@@ -66,7 +66,9 @@ El código está en https://github.com/developeric/Gym_Prueba. Para retomarlo en
    - [x] Socios y cobros conectados a Supabase, con DNI obligatorio (falta probarlo en el proyecto real)
    - [x] Asistencia conectada: autoservicio por DNI, que sigue abierto al recargar y no registra a quien debe
    - [x] `..._autoservicio_no_registra_vencidos.sql` aplicada en Supabase (2026-12-23)
-   - [ ] Conectar caja, clases y rutinas: hoy siguen en el navegador, con ejemplos
+   - [x] Caja y reportes conectados, sin datos inventados; los movimientos se anulan en lugar de borrarse
+   - [x] `..._anular_movimientos.sql` aplicada en Supabase (2026-12-25)
+   - [ ] Conectar clases y rutinas: hoy siguen en el navegador, con ejemplos
    - [ ] Entrada del socio a su cuota, rutina y clases (hoy su cuenta no tiene acceso)
    - [x] Del autoservicio se sale sin contraseña (decidido el 2026-12-23)
    - [ ] Función para crear cuentas (personal y socios) y restablecer contraseñas
@@ -93,7 +95,6 @@ En Vercel, el directorio raíz del proyecto es `frontend`.
 - [ ] Meta mensual (hoy $2.400.000 de ejemplo)
 - [ ] Enlace de la ubicación
 - [ ] Horario de clases y profesores
-- [ ] Historial de meses anteriores en Reportes (hoy es inventado)
 
 ### Más adelante
 - [ ] Imágenes, GIFs o videos de cada ejercicio

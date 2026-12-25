@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { boton } from '../../components/estilos'
 import { conTransicion } from '../../lib/animaciones'
-import { aTexto, hoy } from '../../lib/fechas'
+import { hoy } from '../../lib/fechas'
 import { pesos } from '../../lib/formato'
 import { useIngresos } from '../asistencia/almacen'
 import { useLineas } from '../caja/almacen'
@@ -9,8 +9,7 @@ import { useSocios, useTodosLosSocios } from '../socios/almacen'
 import { estadoDe } from '../socios/cuotas'
 import { planes } from '../socios/tipos'
 import Barras from './Barras'
-import { asistencia, porFecha, semanasDe, totales, ultimosMeses } from './calculos'
-import { historial, planesAnteriores, type Visita } from './datos'
+import { asistencia, porFecha, semanasDe, totales, ultimosMeses, type Visita } from './calculos'
 import DetalleMes from './DetalleMes'
 import { exportarReporte } from './excel'
 import { millones } from './millones'
@@ -21,12 +20,11 @@ function PantallaReportes() {
   const [error, setError] = useState(false)
   const [elegido, setElegido] = useState(EN_CURSO)
   const [semana, setSemana] = useState(0)
-  const registradas = useLineas()
+  const lineas = useLineas()
   const socios = useSocios()
   const todos = useTodosLosSocios()
   const ingresos = useIngresos()
 
-  const lineas = [...registradas, ...historial.lineas].sort((a, b) => `${b.fecha} ${b.hora}`.localeCompare(`${a.fecha} ${a.hora}`))
   const meses = ultimosMeses().map((m) => ({ ...m, ...totales(lineas.filter((l) => l.fecha.startsWith(m.clave))) }))
   const actual = meses[EN_CURSO]
   const ganancia = actual.ingresos - actual.egresos
@@ -39,20 +37,17 @@ function PantallaReportes() {
     .map((s) => ({ desde: s.desde, hasta: Math.min(s.hasta, hastaHoy) }))
     // Un domingo suelto sin movimientos no cuenta como semana.
     .filter((s) => porFecha(lineas, mes.clave, s.desde, s.hasta).length > 0)
-  const tramo = semana === 0 ? { desde: 1, hasta: semanas[semanas.length - 1].hasta } : semanas[semana - 1]
+  const tramo = semana === 0 ? { desde: 1, hasta: semanas.at(-1)?.hasta ?? hastaHoy } : semanas[semana - 1]
   const enTramo = (fecha: string) => {
     const dia = Number(fecha.slice(8))
     return fecha.startsWith(mes.clave) && dia >= tramo.desde && dia <= tramo.hasta
   }
 
-  const visitas: Visita[] = [
-    ...historial.visitas,
-    ...ingresos.map((i) => ({ fecha: aTexto(new Date(i.momento)), hora: new Date(i.momento).getHours() })),
-  ].filter((v) => enTramo(v.fecha))
+  const visitas: Visita[] = ingresos.map((i) => ({ fecha: i.fecha, hora: new Date(i.momento).getHours() })).filter((v) => enTramo(v.fecha))
   const { porDia, porHora } = asistencia(visitas)
-  const porPlan = planes.map((p, i) => ({
+  const porPlan = planes.map((p) => ({
     etiqueta: p,
-    valor: elegido === EN_CURSO ? socios.filter((s) => s.plan === p).length : planesAnteriores[elegido][i],
+    valor: socios.filter((s) => s.plan === p).length,
   }))
   const altas = todos.filter((s) => s.alta?.startsWith(mes.clave)).length
   const vencidos = socios.filter((s) => estadoDe(s) === 'Vencida').length
@@ -118,17 +113,11 @@ function PantallaReportes() {
         porFecha={porFecha(lineas, mes.clave, tramo.desde, tramo.hasta)}
         planes={porPlan}
         notaPlanes={
-          elegido === EN_CURSO
-            ? `Clientes actuales. Altas del mes: ${altas} · Cuotas vencidas: ${vencidos}`
-            : 'Al cierre del mes (dato de ejemplo). No cambia con la semana.'
+          elegido === EN_CURSO ? `Clientes actuales. Altas del mes: ${altas} · Cuotas vencidas: ${vencidos}` : `Clientes actuales. Altas de ese mes: ${altas}`
         }
         porDia={porDia}
         porHora={porHora}
       />
-
-      <p className="text-sm text-gris">
-        Los meses anteriores y la asistencia previa a hoy son datos de ejemplo. Los pagos sin medio u hora anotados figuran en efectivo, con una hora inventada.
-      </p>
     </div>
   )
 }

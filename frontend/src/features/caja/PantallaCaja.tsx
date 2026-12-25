@@ -1,26 +1,27 @@
 import { useState } from 'react'
-import Dialogo from '../../components/Dialogo'
-import { boton, botonRojo } from '../../components/estilos'
+import { boton } from '../../components/estilos'
 import Indicadores from '../../components/Indicadores'
 import Paginacion from '../../components/Paginacion'
 import Panel from '../../components/Panel'
 import { conTransicion } from '../../lib/animaciones'
 import { fechaCorta, hoy } from '../../lib/fechas'
 import { pesos } from '../../lib/formato'
-import { neto, quitarMovimiento, useCierres, useLineas, type Linea } from './almacen'
+import { neto, useCierres, useTodasLasLineas, type Linea } from './almacen'
 import { medios, type Tipo } from './datos'
+import DialogoAnular from './DialogoAnular'
 import DialogoCierre from './DialogoCierre'
 import DialogoMovimiento from './DialogoMovimiento'
 import { textoDiferencia } from './diferencia'
 
 const POR_PAGINA = 10
+const horaCorta = new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false })
 
-type Abierto = { tipo: 'movimiento'; de: Tipo } | { tipo: 'cierre' } | { tipo: 'quitar'; linea: Linea } | null
+type Abierto = { tipo: 'movimiento'; de: Tipo } | { tipo: 'cierre' } | { tipo: 'anular'; linea: Linea } | null
 
 function PantallaCaja() {
   const [abierto, setAbierto] = useState<Abierto>(null)
   const [pagina, setPagina] = useState(1)
-  const deHoy = useLineas().filter((l) => l.fecha === hoy())
+  const deHoy = useTodasLasLineas().filter((l) => l.fecha === hoy())
   const cierres = useCierres()
   const cierre = cierres.find((c) => c.fecha === hoy())
   const efectivo = neto(deHoy.filter((l) => l.medio === 'Efectivo'))
@@ -33,7 +34,7 @@ function PantallaCaja() {
       <Indicadores
         datos={[
           ...medios.map((m) => {
-            const suyas = deHoy.filter((l) => l.medio === m)
+            const suyas = deHoy.filter((l) => l.medio === m && !l.anulado)
             return { nombre: m, valor: pesos(neto(suyas)), detalle: suyas.length === 1 ? '1 movimiento' : `${suyas.length} movimientos` }
           }),
           {
@@ -75,18 +76,19 @@ function PantallaCaja() {
               <li key={l.id} className="flex items-center gap-3 py-3 sm:gap-4">
                 <span className="w-14 shrink-0 text-gris max-sm:hidden">{l.hora}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-bold">{l.concepto}</span>
+                  <span className={`block truncate font-bold ${l.anulado ? 'text-gris line-through' : ''}`}>{l.concepto}</span>
                   <span className="text-sm text-gris">
                     <span className="sm:hidden">{l.hora} · </span>
                     {l.categoria} · {l.medio}
+                    {l.anulado && ` · Anulado por ${l.anulado.nombre} a las ${horaCorta.format(l.anulado.momento)}`}
                   </span>
                 </span>
-                {l.manual && (
-                  <button type="button" onClick={() => setAbierto({ tipo: 'quitar', linea: l })} className="cursor-pointer text-sm text-gris hover:text-alerta">
-                    Quitar
+                {l.manual && !l.anulado && (
+                  <button type="button" onClick={() => setAbierto({ tipo: 'anular', linea: l })} className="cursor-pointer text-sm text-gris hover:text-alerta">
+                    Anular
                   </button>
                 )}
-                <span className={`shrink-0 text-right font-bold sm:w-28 ${l.tipo === 'egreso' ? 'text-alerta' : ''}`}>
+                <span className={`shrink-0 text-right font-bold sm:w-28 ${l.anulado ? 'text-gris line-through' : l.tipo === 'egreso' ? 'text-alerta' : ''}`}>
                   {l.tipo === 'egreso' ? '−' : '+'}
                   {pesos(l.monto)}
                 </span>
@@ -116,29 +118,15 @@ function PantallaCaja() {
       )}
 
       {abierto?.tipo === 'movimiento' && <DialogoMovimiento tipo={abierto.de} alCerrar={cerrar} />}
-      {abierto?.tipo === 'cierre' && <DialogoCierre efectivoDelDia={efectivo} alCerrar={cerrar} />}
-      {abierto?.tipo === 'quitar' && (
-        <Dialogo titulo="Quitar movimiento" alCerrar={cerrar}>
-          <p className="mb-5">
-            Se quitará «{abierto.linea.concepto}» por {pesos(abierto.linea.monto)}.
-          </p>
-          <div className="flex justify-end gap-3">
-            <button type="button" onClick={cerrar} className={boton}>
-              Cancelar
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                quitarMovimiento(abierto.linea.id)
-                cerrar()
-              }}
-              className={botonRojo}
-            >
-              Quitar
-            </button>
-          </div>
-        </Dialogo>
+      {abierto?.tipo === 'cierre' && (
+        <DialogoCierre
+          efectivoDelDia={efectivo}
+          // Al volver a cerrar se mantiene el de hoy; si no, lo contado la última vez.
+          cambioInicial={cierre?.cambioInicial ?? cierres.find((c) => c.fecha < hoy())?.contado ?? 0}
+          alCerrar={cerrar}
+        />
       )}
+      {abierto?.tipo === 'anular' && <DialogoAnular linea={abierto.linea} alCerrar={cerrar} />}
     </div>
   )
 }

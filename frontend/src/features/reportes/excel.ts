@@ -41,7 +41,7 @@ export async function exportarReporte({ lineas, meses, tramo, planes, porDia, po
           l.categoria,
           l.medio,
           l.tipo === 'ingreso' ? l.monto : -l.monto,
-          l.id.startsWith('h-') ? 'Historial de ejemplo' : 'Caja',
+          l.manual ? 'Caja' : 'Cuota',
         ]),
       ],
     },

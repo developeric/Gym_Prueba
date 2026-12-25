@@ -2,7 +2,7 @@ import { useRef, useState, type ChangeEvent } from 'react'
 import { boton, botonRojo } from '../../components/estilos'
 import { fechaCorta } from '../../lib/fechas'
 import { useIngresos } from '../asistencia/almacen'
-import { useCierres, useLineas } from '../caja/almacen'
+import { useCierres, useTodasLasLineas } from '../caja/almacen'
 import { useClases, useInscripciones, usePresentes } from '../clases/almacen'
 import { useRutinas } from '../rutinas/almacen'
 import { useTodosLosSocios } from '../socios/almacen'
@@ -12,7 +12,7 @@ import { descargarCopia, leerCopia, restaurar, type Copia } from './copia'
 function SeccionRespaldo() {
   const todo = {
     socios: useTodosLosSocios(),
-    lineas: useLineas(),
+    lineas: useTodasLasLineas(),
     cierres: useCierres(),
     clases: useClases(),
     inscripciones: useInscripciones(),
@@ -59,7 +59,7 @@ function SeccionRespaldo() {
       {copia && (
         <div className="rounded-xl border border-rojo p-3">
           <p className="mb-3 text-sm">
-            La copia es del {fechaCorta(copia.fecha)}. Reemplazará los datos guardados en este equipo y no se puede deshacer. Los socios, pagos e ingresos no cambian: están en Supabase.
+            La copia es del {fechaCorta(copia.fecha)}. Reemplazará los datos guardados en este equipo y no se puede deshacer. Los socios, pagos, ingresos y la caja no cambian: están en Supabase.
           </p>
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => setCopia(undefined)} className={boton}>
