@@ -8,7 +8,7 @@ El backend es Supabase (base de datos y autenticación); no hay servidor propio.
 | `supabase/primer_dueno.sql` | Se corre una vez a mano, para crear la cuenta del dueño |
 | `supabase/pruebas/probar.sh` | Prueba las migraciones en un Postgres local descartable (necesita Docker) |
 
-En el proyecto de Supabase están aplicadas de la 1 a la 8 (2026-12-25). **Falta aplicar la 9, antes de publicar el frontend que la usa.** Los cambios van en archivos nuevos.
+En el proyecto de Supabase están aplicadas de la 1 a la 9 (2026-12-25). Los cambios van en archivos nuevos.
 
 Al crear el proyecto, desactivar el registro público: Authentication → Sign In / Providers → "Allow new users to sign up".
 
