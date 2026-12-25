@@ -8,6 +8,7 @@ import BotonAnimaciones from './BotonAnimaciones'
 import BotonTema from './BotonTema'
 import Desplegable from './Desplegable'
 import Dialogo from './Dialogo'
+import SelectorVista from './SelectorVista'
 import { boton } from './estilos'
 
 /** El engranaje del encabezado: animaciones, modo y cierre de sesión. */
@@ -43,11 +44,13 @@ function BotonAjustes({ rol, usuario }: { rol: Rol; usuario: Usuario }) {
                 valor={rol}
                 alCambiar={(r) => {
                   window.location.hash = enlace(r)
-                  cerrar()
+                  // Para profesor y socio falta elegir a quién ver.
+                  if (r !== 'profesor' && r !== 'socio') cerrar()
                 }}
                 className="w-full"
               />
             )}
+            {usuario.rol === 'dueno' && <SelectorVista rol={rol} />}
             <BotonAnimaciones />
             <BotonTema conTexto />
             {rol === 'dueno' && <SeccionRespaldo />}

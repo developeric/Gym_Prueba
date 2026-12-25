@@ -37,6 +37,11 @@ export function crearAlmacenRemoto<T>() {
       const nuevo = await leer()
       if (mio === pedido) poner(nuevo)
     },
+    /** Muestra el cambio antes de que responda la base; la próxima carga lo confirma. */
+    cambiar(cambio: (actual: T[]) => T[]) {
+      pedido++
+      poner(cambio(valor))
+    },
     vaciar() {
       pedido++
       poner(vacio)

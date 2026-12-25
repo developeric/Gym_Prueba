@@ -4,7 +4,7 @@ import Pestanas from '../../components/Pestanas'
 import { botonRojo } from '../../components/estilos'
 import { conTransicion } from '../../lib/animaciones'
 import { diaDeHoy, dias } from '../../lib/semana'
-import { cambiarDia, useRutinas } from './almacen'
+import { agregarEjercicio, quitarEjercicio, useRutinas } from './almacen'
 import { grupos } from './datos'
 import FormularioEjercicio from './FormularioEjercicio'
 
@@ -15,6 +15,7 @@ function Rutina({ numero, nombre, editable }: { numero: number; nombre: string; 
   const [dia, setDia] = useState(diaDeHoy)
   const [elegido, setElegido] = useState<string>()
   const [agregando, setAgregando] = useState(false)
+  const [error, setError] = useState('')
   const lista = useRutinas()[numero]?.[dia] ?? []
   const marcado = lista.find((e) => e.id === elegido)
   // Con un ejercicio elegido se marcan sus músculos; si no, los de todo el día.
@@ -56,7 +57,7 @@ function Rutina({ numero, nombre, editable }: { numero: number; nombre: string; 
                 {editable && (
                   <button
                     type="button"
-                    onClick={() => cambiarDia(numero, dia, (l) => l.filter((x) => x.id !== e.id))}
+                    onClick={async () => setError((await quitarEjercicio(e.id)) ?? '')}
                     className="cursor-pointer text-sm text-gris hover:text-alerta"
                   >
                     Quitar
@@ -66,6 +67,9 @@ function Rutina({ numero, nombre, editable }: { numero: number; nombre: string; 
             ))}
           </ul>
         )}
+        <p role="alert" className="font-bold text-alerta empty:hidden">
+          {error}
+        </p>
         {editable && (
           <button type="button" onClick={() => setAgregando(true)} className={`${botonRojo} mt-4`}>
             Agregar ejercicio
@@ -84,10 +88,7 @@ function Rutina({ numero, nombre, editable }: { numero: number; nombre: string; 
       {agregando && (
         <FormularioEjercicio
           alCerrar={() => setAgregando(false)}
-          alAgregar={(ejercicio) => {
-            cambiarDia(numero, dia, (l) => [...l, ejercicio])
-            setAgregando(false)
-          }}
+          alAgregar={(ejercicio) => agregarEjercicio(numero, dia, ejercicio)}
         />
       )}
     </div>

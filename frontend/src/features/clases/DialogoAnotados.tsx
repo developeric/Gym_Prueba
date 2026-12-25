@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import Dialogo from '../../components/Dialogo'
 import { boton } from '../../components/estilos'
 import { useTodosLosSocios } from '../socios/almacen'
@@ -19,16 +20,22 @@ function DialogoAnotados({ clase, fecha, puedeAnotar, alCerrar }: Props) {
     .filter((i) => i.claseId === clase.id && i.fecha === fecha)
     .map((i) => i.numero)
 
+  const [error, setError] = useState('')
+  const guardar = async (cambio: Promise<string | null>) => setError((await cambio) ?? '')
+
   return (
     <Dialogo titulo={`${clase.nombre} · ${clase.hora}`} alCerrar={alCerrar}>
-      {puedeAnotar && <BuscadorSocio excluidos={numeros} alElegir={(n) => anotar(clase.id, n, fecha)} />}
+      {puedeAnotar && <BuscadorSocio excluidos={numeros} alElegir={(n) => void guardar(anotar(clase.id, n, fecha))} />}
+      <p role="alert" className="font-bold text-alerta empty:hidden">
+        {error}
+      </p>
       <p className="mt-3 text-sm text-gris">{textoAnotados(numeros.length)}</p>
       <ul className="max-h-64 divide-y divide-linea overflow-y-auto">
         {numeros.map((n) => (
           <li key={n} className="flex justify-between gap-3 py-2.5">
             <span>{socios.find((s) => s.numero === n)?.nombre ?? `Cliente N.º ${n}`}</span>
             {puedeAnotar && (
-              <button type="button" onClick={() => desanotar(clase.id, n, fecha)} className="cursor-pointer text-sm text-gris hover:text-alerta">
+              <button type="button" onClick={() => void guardar(desanotar(clase.id, n, fecha))} className="cursor-pointer text-sm text-gris hover:text-alerta">
                 Quitar
               </button>
             )}

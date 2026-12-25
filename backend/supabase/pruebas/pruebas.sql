@@ -176,6 +176,27 @@ select prueba.rechaza('select public.anular_movimiento((select id from public.mo
 update public.cierres set contado = 11 where fecha = privado.hoy();
 select prueba.igual((select contado from public.cierres where fecha = privado.hoy()), 11, 'vuelve a cerrar la caja de hoy');
 
+-- Clases con el profesor escrito, edición y baja
+reset role;
+set role authenticated;
+set prueba.usuario = '00000000-0000-0000-0000-00000000000d';
+select prueba.igual((select profesor from public.clases where id = '00000000-0000-0000-0000-0000000000c1'), 'Profe Uno', 'toma el nombre de la cuenta');
+insert into public.clases (id, nombre, profesor, dia, hora) values ('00000000-0000-0000-0000-0000000000c2', 'Cross', ' profe dos ', 0, '20:00');
+set prueba.usuario = '00000000-0000-0000-0000-000000000010';
+insert into public.presentes values ('00000000-0000-0000-0000-0000000000c2', 1, privado.hoy());
+select prueba.igual((select count(*) from public.presentes where clase_id = '00000000-0000-0000-0000-0000000000c2'), 1::bigint, 'tilda la clase que lleva su nombre');
+set prueba.usuario = '00000000-0000-0000-0000-00000000000f';
+select prueba.rechaza('insert into public.presentes values (''00000000-0000-0000-0000-0000000000c2'', 2, privado.hoy())', 'no tilda la clase de otro nombre');
+set prueba.usuario = '00000000-0000-0000-0000-00000000000d';
+insert into public.inscripciones values ('00000000-0000-0000-0000-0000000000c2', 1, privado.hoy() + 7);
+update public.clases set baja = privado.hoy() where id = '00000000-0000-0000-0000-0000000000c2';
+select prueba.igual((select count(*) from public.inscripciones where clase_id = '00000000-0000-0000-0000-0000000000c2'), 0::bigint, 'la baja borra los anotados futuros');
+select prueba.igual((select count(*) from public.presentes where clase_id = '00000000-0000-0000-0000-0000000000c2'), 1::bigint, 'la asistencia pasada se conserva');
+select prueba.rechaza('insert into public.inscripciones values (''00000000-0000-0000-0000-0000000000c2'', 1, privado.hoy())', 'no se anota en una clase de baja');
+update public.clases set profesor = 'Otra Persona' where id = '00000000-0000-0000-0000-0000000000c1';
+select prueba.igual((select profesor_id from public.clases where id = '00000000-0000-0000-0000-0000000000c1'), null::uuid, 'al cambiar el nombre suelta la cuenta');
+update public.clases set profesor = 'Profe Uno' where id = '00000000-0000-0000-0000-0000000000c1';
+
 -- Socio con cuenta (socio número 1)
 reset role;
 insert into auth.users (id) values ('00000000-0000-0000-0000-000000000020');
@@ -188,7 +209,7 @@ select prueba.igual((select array_agg(numero) from public.socios), array[1], 'so
 select prueba.igual((select count(*) from public.pagos), 1::bigint, 'socio solo ve sus pagos');
 select prueba.igual((select count(*) from public.ingresos), 1::bigint, 'socio solo ve sus ingresos');
 select prueba.igual((select count(*) from public.rutina_ejercicios), 1::bigint, 'socio ve su rutina');
-select prueba.igual((select count(*) from public.clases), 1::bigint, 'socio ve las clases');
+select prueba.igual((select count(*) from public.clases), 2::bigint, 'socio ve las clases');
 select prueba.igual((select count(*) from public.lista_de_profesores()), 2::bigint, 'socio ve los profesores');
 select prueba.igual((select count(*) from public.lista_de_socios()), 0::bigint, 'socio no lista a otros');
 select prueba.igual((select count(*) from public.movimientos), 0::bigint, 'socio no ve la caja');

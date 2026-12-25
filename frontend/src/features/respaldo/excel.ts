@@ -67,8 +67,8 @@ export function armarHojas(t: Todo) {
     ),
     hoja(
       'Clases',
-      [['Día', 12], ['Hora', 8], ['Clase', 18], ['Profesor', 20]],
-      [...t.clases].sort((a, b) => a.dia - b.dia || a.hora.localeCompare(b.hora)).map((c) => [dias[c.dia], c.hora, c.nombre, c.profesor]),
+      [['Día', 12], ['Hora', 8], ['Clase', 18], ['Profesor', 20], ['Baja', 12]],
+      [...t.clases].sort((a, b) => a.dia - b.dia || a.hora.localeCompare(b.hora)).map((c) => [dias[c.dia], c.hora, c.nombre, c.profesor, c.baja ? fecha(c.baja) : null]),
     ),
     deClase('Anotados', t.inscripciones),
     deClase('Asistencia a clases', t.presentes),

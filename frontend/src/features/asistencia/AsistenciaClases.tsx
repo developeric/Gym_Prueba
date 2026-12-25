@@ -6,13 +6,15 @@ import { horaActual } from '../../lib/horario'
 import { diaDeHoy, esDomingo, fechasDeLaSemana } from '../../lib/semana'
 import { delDia, marcarPresente, useClases, useInscripciones, usePresentes } from '../clases/almacen'
 import BuscadorSocio from '../clases/BuscadorSocio'
-import { PROFESOR_DEMO } from '../clases/datos'
+import { mismoNombre, useProfesorVisto } from '../sesion/verComo'
 import { useTodosLosSocios } from '../socios/almacen'
 
 /** El profesor tilda quién asistió a sus clases de hoy. */
 function AsistenciaClases() {
   const socios = useTodosLosSocios()
-  const clases = delDia(useClases(), diaDeHoy()).filter((c) => c.profesor === PROFESOR_DEMO)
+  const profesor = useProfesorVisto()
+  const clases = delDia(useClases(), diaDeHoy()).filter((c) => profesor !== undefined && mismoNombre(c.profesor, profesor))
+  const [error, setError] = useState('')
   const inscripciones = useInscripciones()
   const presentes = usePresentes()
   const [elegida, setElegida] = useState<string>()
@@ -28,7 +30,10 @@ function AsistenciaClases() {
   const asistieron = de(presentes)
   // Los presentes van arriba; el resto conserva su orden.
   const numeros = [...new Set([...anotados, ...asistieron])].sort((a, b) => Number(asistieron.includes(b)) - Number(asistieron.includes(a)))
-  const marcar = (numero: number, asistio: boolean) => conTransicion(() => marcarPresente(clase.id, numero, fecha, asistio), true)
+  const marcar = (numero: number, asistio: boolean) => {
+    setError('')
+    conTransicion(() => void marcarPresente(clase.id, numero, fecha, asistio).then((fallo) => setError(fallo ?? '')), true)
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -43,6 +48,9 @@ function AsistenciaClases() {
           })
         }
       />
+      <p role="alert" className="font-bold text-alerta empty:hidden">
+        {error}
+      </p>
       <section className="rounded-2xl bg-superficie px-6 py-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-2xl font-extrabold" aria-live="polite">

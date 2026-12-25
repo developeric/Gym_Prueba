@@ -20,7 +20,6 @@ function BarraLateral({ rol, activa }: { rol: Rol; activa: string }) {
           </a>
         ))}
       </nav>
-      <p className="mt-auto px-3 text-sm text-gris">Clases y rutinas: datos de ejemplo</p>
     </aside>
   )
 }

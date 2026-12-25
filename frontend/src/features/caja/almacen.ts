@@ -1,5 +1,6 @@
 import { crearAlmacenRemoto, todasLasFilas } from '../../lib/almacenRemoto'
 import { hoy } from '../../lib/fechas'
+import { falloAlGuardar } from '../../lib/guardado'
 import { supabase } from '../../lib/supabase'
 import { useTodosLosSocios } from '../socios/almacen'
 import { usePagos } from '../socios/pagos'
@@ -58,20 +59,17 @@ export function vaciarCaja(): void {
 
 export const useCierres = cierres.useValor
 
-const fallo = (error: { code?: string }) =>
-  error.code === '42501' ? 'Tu cuenta no tiene permiso para hacer esto.' : 'No se pudo guardar. Revisa internet y vuelve a probar.'
-
 /** Devuelven el mensaje de error, o null si se guardó. La fecha y la hora las pone la base. */
 export async function agregarMovimiento({ tipo, concepto, categoria, monto, medio }: Omit<Movimiento, 'id' | 'fecha' | 'hora' | 'anulado'>): Promise<string | null> {
   const { error } = await supabase.from('movimientos').insert({ tipo, concepto, categoria, monto, medio })
-  if (error) return fallo(error)
+  if (error) return falloAlGuardar(error)
   await cargarMovimientos().catch(() => {})
   return null
 }
 
 export async function anularMovimiento(id: string): Promise<string | null> {
   const { error } = await supabase.rpc('anular_movimiento', { p_id: id })
-  if (error) return fallo(error)
+  if (error) return falloAlGuardar(error)
   await cargarMovimientos().catch(() => {})
   return null
 }
@@ -82,7 +80,7 @@ export async function guardarCierre({ cambioInicial, contado, esperado }: Omit<C
   let { error } = await supabase.from('cierres').insert(fila)
   // 23505: hoy ya estaba cerrada.
   if (error?.code === '23505') ({ error } = await supabase.from('cierres').update(fila).eq('fecha', hoy()).select('fecha').single())
-  if (error) return fallo(error)
+  if (error) return falloAlGuardar(error)
   await cargarCierres().catch(() => {})
   return null
 }

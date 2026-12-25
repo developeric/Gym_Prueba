@@ -1,30 +1,41 @@
-import { crearAlmacen } from '../../lib/almacenLocal'
-import { grupos, rutinasDeEjemplo, type Ejercicio, type Rutinas } from './datos'
+import { crearAlmacenRemoto, todasLasFilas } from '../../lib/almacenRemoto'
+import { falloAlGuardar } from '../../lib/guardado'
+import { supabase } from '../../lib/supabase'
+import type { Ejercicio, Rutinas } from './datos'
 
-function esEjercicio(x: unknown): x is Ejercicio {
-  if (typeof x !== 'object' || x === null) return false
-  const e = x as Record<string, unknown>
-  return (
-    typeof e.id === 'string' &&
-    typeof e.nombre === 'string' &&
-    grupos.some((g) => g === e.grupo) &&
-    typeof e.series === 'number' &&
-    typeof e.repeticiones === 'number' &&
-    typeof e.peso === 'number'
+type Fila = Ejercicio & { socio_numero: number; dia: number }
+
+const filas = crearAlmacenRemoto<Fila>()
+
+/** En el orden en que se agregaron. */
+export function cargarRutinas(): Promise<void> {
+  return filas.cargar(() =>
+    todasLasFilas<Fila>((desde, hasta) =>
+      supabase.from('rutina_ejercicios').select('id, socio_numero, dia, nombre, grupo, series, repeticiones, peso').order('creado').order('id').range(desde, hasta),
+    ),
   )
 }
 
-const esRutinas = (dato: unknown): dato is Rutinas =>
-  typeof dato === 'object' &&
-  dato !== null &&
-  Object.values(dato).every(
-    (porDia) => typeof porDia === 'object' && porDia !== null && Object.values(porDia).every((l) => Array.isArray(l) && l.every(esEjercicio)),
-  )
+export const vaciarRutinas = filas.vaciar
 
-const rutinas = crearAlmacen('rutinas', esRutinas, () => rutinasDeEjemplo)
+export function useRutinas(): Rutinas {
+  const rutinas: Rutinas = {}
+  for (const { socio_numero, dia, ...ejercicio } of filas.useValor()) ((rutinas[socio_numero] ??= {})[dia] ??= []).push(ejercicio)
+  return rutinas
+}
 
-export const useRutinas = rutinas.useValor
+// Devuelven el mensaje de error, o null si se guardó.
 
-export function cambiarDia(numero: number, dia: number, cambio: (lista: Ejercicio[]) => Ejercicio[]): void {
-  rutinas.cambiar((todas) => ({ ...todas, [numero]: { ...todas[numero], [dia]: cambio(todas[numero]?.[dia] ?? []) } }))
+async function terminar(error: { code?: string } | null): Promise<string | null> {
+  if (error) return falloAlGuardar(error)
+  await cargarRutinas().catch(() => {})
+  return null
+}
+
+export async function agregarEjercicio(numero: number, dia: number, ejercicio: Omit<Ejercicio, 'id'>): Promise<string | null> {
+  return terminar((await supabase.from('rutina_ejercicios').insert({ ...ejercicio, socio_numero: numero, dia })).error)
+}
+
+export async function quitarEjercicio(id: string): Promise<string | null> {
+  return terminar((await supabase.from('rutina_ejercicios').delete().eq('id', id)).error)
 }

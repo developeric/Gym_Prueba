@@ -5,20 +5,33 @@ import { boton, botonRojo, campo } from '../../components/estilos'
 import CampoEjercicio from './CampoEjercicio'
 import { grupos, type Ejercicio, type Grupo } from './datos'
 
-function FormularioEjercicio({ alAgregar, alCerrar }: { alAgregar: (e: Ejercicio) => void; alCerrar: () => void }) {
-  const [grupo, setGrupo] = useState<Grupo>('Pecho')
+interface Props {
+  /** Devuelve el mensaje de error, o null si se guardó. */
+  alAgregar: (e: Omit<Ejercicio, 'id'>) => Promise<string | null>
+  alCerrar: () => void
+}
 
-  const enviar = (e: FormEvent<HTMLFormElement>) => {
+function FormularioEjercicio({ alAgregar, alCerrar }: Props) {
+  const [grupo, setGrupo] = useState<Grupo>('Pecho')
+  const [error, setError] = useState('')
+  const [enviando, setEnviando] = useState(false)
+
+  const enviar = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (enviando) return
     const datos = new FormData(e.currentTarget)
-    alAgregar({
-      id: crypto.randomUUID(),
+    setError('')
+    setEnviando(true)
+    const fallo = await alAgregar({
       nombre: String(datos.get('nombre')).trim(),
       grupo,
       series: Number(datos.get('series')),
       repeticiones: Number(datos.get('repeticiones')),
       peso: Number(datos.get('peso')),
     })
+    if (!fallo) return alCerrar()
+    setError(fallo)
+    setEnviando(false)
   }
 
   const numero = (nombre: string, etiqueta: string, valor: number, min: number) => (
@@ -38,11 +51,14 @@ function FormularioEjercicio({ alAgregar, alCerrar }: { alAgregar: (e: Ejercicio
           {numero('repeticiones', 'Repeticiones', 12, 1)}
           {numero('peso', 'Peso (kg)', 0, 0)}
         </div>
+        <p role="alert" className="font-bold text-alerta empty:hidden">
+          {error}
+        </p>
         <div className="flex justify-end gap-3">
           <button type="button" onClick={alCerrar} className={boton}>
             Cancelar
           </button>
-          <button type="submit" className={botonRojo}>
+          <button type="submit" disabled={enviando} className={botonRojo}>
             Agregar ejercicio
           </button>
         </div>

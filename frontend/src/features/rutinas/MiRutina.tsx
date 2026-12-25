@@ -1,12 +1,11 @@
-import { SOCIO_DEMO } from '../clases/datos'
-import { useSocios } from '../socios/almacen'
+import { useSocioVisto } from '../sesion/verComo'
 import Rutina from './Rutina'
 
 function MiRutina() {
-  const socio = useSocios().find((s) => s.numero === SOCIO_DEMO)
-  if (!socio) return <p className="text-gris">No se encontró el cliente de ejemplo.</p>
+  const socio = useSocioVisto()
+  if (!socio) return <p className="text-gris">Todavía no hay clientes.</p>
 
-  return <Rutina numero={socio.numero} nombre={`Rutina de ${socio.nombre} (ejemplo)`} editable={false} />
+  return <Rutina key={socio.numero} numero={socio.numero} nombre={`Rutina de ${socio.nombre}`} editable={false} />
 }
 
 export default MiRutina

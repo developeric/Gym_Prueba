@@ -21,6 +21,7 @@ import AvisoSesion from './features/sesion/AvisoSesion'
 import PantallaIngreso from './features/sesion/PantallaIngreso'
 import { useDatos } from './features/sesion/useDatos'
 import { useSesion, type Usuario } from './features/sesion/useSesion'
+import { olvidarVistas, ver } from './features/sesion/verComo'
 import PantallaSocios from './features/socios/PantallaSocios'
 import { fechaDeHoy } from './lib/formato'
 
@@ -37,6 +38,11 @@ function Gimnasio({ usuario }: { usuario: Usuario }) {
   const { rol, seccion } = useRuta(usuario.rol)
   const datos = useDatos(usuario.rol)
   const autoservicio = useAutoservicio() && usuario.rol !== 'profesor'
+
+  useEffect(() => {
+    if (usuario.rol === 'profesor') ver({ propio: usuario.nombre })
+    return olvidarVistas
+  }, [usuario.rol, usuario.nombre])
 
   useEffect(() => {
     document.title = `${seccion.nombre} · Tu gimnasio`
