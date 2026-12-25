@@ -17,6 +17,11 @@ export function diasDesdeHoy(dias: number): string {
   return aTexto(fecha)
 }
 
+export function sumarDias(texto: string, dias: number): string {
+  const [anio, mes, dia] = texto.split('-').map(Number)
+  return aTexto(new Date(anio, mes - 1, dia + dias))
+}
+
 export function diasHasta(texto: string): number {
   return Math.round((Date.parse(texto) - Date.parse(hoy())) / DIA)
 }

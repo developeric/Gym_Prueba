@@ -78,7 +78,7 @@ function FormularioClase({ clase, diaInicial, profesorFijo, esSuCuenta, alCerrar
         ) : (
           <div className="flex flex-wrap items-center justify-end gap-3">
             {clase && (
-              <button type="button" onClick={() => setConfirmando(true)} className="mr-auto cursor-pointer text-sm text-gris hover:text-alerta">
+              <button type="button" onClick={() => setConfirmando(true)} className="mr-auto min-h-11 cursor-pointer text-sm text-gris hover:text-alerta">
                 Dar de baja
               </button>
             )}

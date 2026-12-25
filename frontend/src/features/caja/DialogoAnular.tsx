@@ -2,25 +2,34 @@ import { useState } from 'react'
 import Dialogo from '../../components/Dialogo'
 import { boton, botonRojo } from '../../components/estilos'
 import { pesos } from '../../lib/formato'
-import { anularMovimiento, type Linea } from './almacen'
 
-function DialogoAnular({ linea, alCerrar }: { linea: Linea; alCerrar: () => void }) {
+interface Props {
+  concepto: string
+  monto: number
+  /** Qué más pasa al anular. */
+  aclaracion?: string
+  /** Devuelve el mensaje de error, o null si se anuló. */
+  alAnular: () => Promise<string | null>
+  alCerrar: () => void
+}
+
+function DialogoAnular({ concepto, monto, aclaracion, alAnular, alCerrar }: Props) {
   const [error, setError] = useState('')
   const [enviando, setEnviando] = useState(false)
 
   const anular = async () => {
     setError('')
     setEnviando(true)
-    const fallo = await anularMovimiento(linea.id)
+    const fallo = await alAnular()
     if (!fallo) return alCerrar()
     setError(fallo)
     setEnviando(false)
   }
 
   return (
-    <Dialogo titulo="Anular movimiento" alCerrar={alCerrar}>
+    <Dialogo titulo={aclaracion ? 'Anular cobro' : 'Anular movimiento'} alCerrar={alCerrar}>
       <p className="mb-5">
-        Se anulará «{linea.concepto}» por {pesos(linea.monto)}. Quedará en la lista, sin sumar, y no se puede deshacer.
+        Se anulará «{concepto}» por {pesos(monto)}. {aclaracion} Quedará en la lista, sin sumar, y no se puede deshacer.
       </p>
       <p role="alert" className="mb-3 font-bold text-alerta empty:hidden">
         {error}

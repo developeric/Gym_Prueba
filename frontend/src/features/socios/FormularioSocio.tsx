@@ -61,7 +61,7 @@ function FormularioSocio({ socio, numero, alGuardar, alCerrar }: Props) {
       <form onSubmit={enviar} className="flex flex-col gap-3">
         <label className="flex flex-col gap-1 text-sm text-gris">
           Nombre y apellido
-          <input name="nombre" required pattern=".*\S.*" defaultValue={socio?.nombre} className={campo} />
+          <input name="nombre" required pattern=".*\S.*" maxLength={60} defaultValue={socio?.nombre} className={campo} />
         </label>
         <label className="flex flex-col gap-1 text-sm text-gris">
           DNI
@@ -69,7 +69,17 @@ function FormularioSocio({ socio, numero, alGuardar, alCerrar }: Props) {
         </label>
         <label className="flex flex-col gap-1 text-sm text-gris">
           Teléfono
-          <input name="telefono" type="tel" required defaultValue={socio?.telefono} className={campo} />
+          <input
+            name="telefono"
+            type="tel"
+            required
+            maxLength={25}
+            // Al menos 6 números; se admiten espacios, +, guiones y paréntesis.
+            pattern="(?=(?:\D*\d){6})[\d\s+\(\)\-]+"
+            title="Al menos 6 números"
+            defaultValue={socio?.telefono}
+            className={campo}
+          />
         </label>
         <SelectorPlan plan={plan} alCambiar={setPlan} />
         {socio && (
@@ -82,7 +92,7 @@ function FormularioSocio({ socio, numero, alGuardar, alCerrar }: Props) {
         <p role="alert" className="font-bold text-alerta empty:hidden">
           {error}
         </p>
-        <div className="flex flex-wrap justify-end gap-3">
+        <div className="sticky -bottom-5 flex flex-wrap justify-end gap-2 bg-modal py-3 max-sm:[&>button]:px-3 sm:-bottom-7 sm:gap-3">
           <button type="button" onClick={alCerrar} className={boton}>
             Cancelar
           </button>

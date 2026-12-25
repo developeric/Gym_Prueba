@@ -3,7 +3,7 @@ import { hoy } from '../../lib/fechas'
 import { falloAlGuardar } from '../../lib/guardado'
 import { supabase } from '../../lib/supabase'
 import { useTodosLosSocios } from '../socios/almacen'
-import { usePagos } from '../socios/pagos'
+import { idsAnulables, useTodosLosPagos } from '../socios/pagos'
 import type { Cierre, Medio, Movimiento, Tipo } from './datos'
 
 interface FilaMovimiento {
@@ -94,18 +94,22 @@ export interface Linea {
   medio: Medio
   fecha: string
   hora: string
-  /** Cargado a mano, se puede anular. */
+  /** Cargado a mano; si no, es un cobro de cuota. */
   manual: boolean
+  /** Los cobros, solo el último de cada socio. */
+  anulable: boolean
   anulado?: Movimiento['anulado']
 }
 
 /** Cobros de cuotas y movimientos cargados a mano, anulados incluidos, del más reciente al más antiguo. */
 export function useTodasLasLineas(): Linea[] {
   const socios = useTodosLosSocios()
-  const cobros: Linea[] = usePagos().map((p, i) => {
+  const pagos = useTodosLosPagos()
+  const anulables = idsAnulables(pagos)
+  const cobros: Linea[] = pagos.map((p) => {
     const socio = socios.find((s) => s.numero === p.numero)
     return {
-      id: `pago-${p.numero}-${p.fecha}-${i}`,
+      id: p.id,
       tipo: 'ingreso',
       concepto: `Cuota · ${socio?.nombre ?? `Cliente N.º ${p.numero}`}`,
       categoria: 'Cuotas y pases',
@@ -114,9 +118,11 @@ export function useTodasLasLineas(): Linea[] {
       fecha: p.fecha,
       hora: p.hora,
       manual: false,
+      anulable: anulables.has(p.id),
+      anulado: p.anulado,
     }
   })
-  const manuales = movimientos.useValor().map((m) => ({ ...m, manual: true }))
+  const manuales = movimientos.useValor().map((m) => ({ ...m, manual: true, anulable: !m.anulado }))
   return [...cobros, ...manuales].sort((a, b) => `${b.fecha} ${b.hora}`.localeCompare(`${a.fecha} ${a.hora}`))
 }
 

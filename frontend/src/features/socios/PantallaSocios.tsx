@@ -10,16 +10,22 @@ import FichaSocio from './FichaSocio'
 import FormularioSocio from './FormularioSocio'
 import ListaSocios from './ListaSocios'
 import DialogoCobro from './DialogoCobro'
+import DialogoAnular from '../caja/DialogoAnular'
+import type { Rol } from '../navegacion/menu'
+import { anularPago, type Pago } from './pagos'
 
 type Abierto =
   | { tipo: 'nuevo' }
   | { tipo: 'editar' }
   | { tipo: 'pago' }
+  | { tipo: 'anular'; pago: Pago }
   | { tipo: 'baja' }
   | { tipo: 'importar'; resultado: Importacion }
   | null
 
-function PantallaSocios() {
+const cuantos = (n: number) => (n === 1 ? '1 socio' : `${n} socios`)
+
+function PantallaSocios({ rol }: { rol: Rol }) {
   const socios = useTodosLosSocios()
   const archivo = useRef<HTMLInputElement>(null)
   const [elegido, setElegido] = useState<number | null>(null)
@@ -60,7 +66,7 @@ function PantallaSocios() {
     const existentes = new Set(socios.map((s) => s.numero))
     const nuevos = filas.filter((s) => !existentes.has(s.numero))
     const cambiados = filas.filter((s) => existentes.has(s.numero))
-    void enviar(() => importarSocios(nuevos, cambiados), `Importación lista: ${filas.length} socios.`)
+    void enviar(() => importarSocios(nuevos, cambiados), `Importación lista: ${cuantos(filas.length)}.`)
   }
 
   const importar = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -82,7 +88,7 @@ function PantallaSocios() {
     try {
       const excel = await import('./excel')
       await excel.exportar(socios)
-      setAviso(`Excel exportado con ${socios.length} socios.`)
+      setAviso(`Excel exportado con ${cuantos(socios.length)}.`)
     } catch {
       setAviso('No se pudo exportar el Excel. Inténtalo de nuevo.')
     }
@@ -124,6 +130,8 @@ function PantallaSocios() {
             alPagar={() => setAbierto({ tipo: 'pago' })}
             alEditar={() => setAbierto({ tipo: 'editar' })}
             alCerrar={cerrarFicha}
+            esDueno={rol === 'dueno'}
+            alAnular={(pago) => setAbierto({ tipo: 'anular', pago })}
             alCambiarBaja={() =>
               socio.baja
                 ? void enviar(() => actualizarSocio({ ...socio, baja: undefined }), `${socio.nombre} vuelve a estar activo.`)
@@ -169,6 +177,16 @@ function PantallaSocios() {
             setAviso(`Pago de ${socio.nombre} registrado.`)
             cerrar()
           }}
+        />
+      )}
+
+      {abierto?.tipo === 'anular' && socio && (
+        <DialogoAnular
+          concepto={`Cuota · ${socio.nombre}`}
+          monto={abierto.pago.monto}
+          aclaracion="El vencimiento y el plan vuelven a como estaban antes."
+          alAnular={() => anularPago(abierto.pago.id)}
+          alCerrar={cerrar}
         />
       )}
 

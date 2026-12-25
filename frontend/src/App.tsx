@@ -55,7 +55,7 @@ function Gimnasio({ usuario }: { usuario: Usuario }) {
   return (
     <div className="flex min-h-screen">
       <BarraLateral rol={rol} activa={seccion.id} />
-      <main className="min-w-0 flex-1 px-4 pt-3 pb-44 sm:px-6 lg:px-9 lg:pt-7 lg:pb-28">
+      <main className="min-w-0 flex-1 px-4 pt-3 pb-44 sm:px-6 lg:pr-28 lg:pl-9 lg:pt-7 lg:pb-28">
         <header className="mb-4 flex items-start justify-between gap-3 lg:mb-6">
           <div className="min-w-0">
             <h1 className="text-xl font-extrabold min-[360px]:text-2xl sm:text-3xl">{seccion.nombre}</h1>
@@ -68,7 +68,7 @@ function Gimnasio({ usuario }: { usuario: Usuario }) {
         </header>
         <div key={`${rol}/${seccion.id}`} className="entrada">
           {seccion.id === 'socios' ? (
-            <PantallaSocios />
+            <PantallaSocios rol={rol} />
           ) : seccion.id === 'asistencia' && rol !== 'profesor' ? (
             <PantallaAsistencia />
           ) : seccion.id === 'asistencia' ? (

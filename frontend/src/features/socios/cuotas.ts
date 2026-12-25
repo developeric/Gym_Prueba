@@ -1,4 +1,4 @@
-import { aTexto, diasHasta, hoy } from '../../lib/fechas'
+import { aTexto, diasHasta, fechaCorta, hoy, sumarDias } from '../../lib/fechas'
 import type { Pago } from './pagos'
 import type { Plan, Socio } from './tipos'
 
@@ -25,10 +25,22 @@ export function estadoDe(socio: Socio): Estado {
   return dias <= 7 ? 'Por vencer' : 'Al día'
 }
 
+/** Se cobra a quien está vencido o vence en 7 días o menos. Con un pase vigente se puede pasar a un plan mensual. */
+export function puedeCobrar(socio: Socio, plan: Plan = socio.plan): boolean {
+  if (socio.plan === 'Diario') return plan !== 'Diario' || !paseVigente(socio)
+  return diasHasta(socio.vencimiento) <= 7
+}
+
+export function motivoSinCobro(socio: Socio): string {
+  if (socio.plan === 'Diario') return 'Ya tiene un pase vigente: se puede cobrar otro cuando termine, o pasarlo a un plan mensual.'
+  return `Está al día hasta el ${fechaCorta(socio.vencimiento)}. Se puede cobrar desde el ${fechaCorta(sumarDias(socio.vencimiento, -7))}.`
+}
+
 export function textoVencimiento(socio: Socio): string {
   const dias = diasHasta(socio.vencimiento)
   if (socio.plan === 'Diario') return textoPase(socio)
-  if (!socio.ultimoPago && dias < 0) return 'Todavía no pagó'
+  // Alta sin cobro (falló o se anuló): queda con la fecha del día anterior. Los importados usan su fecha.
+  if (!socio.ultimoPago && socio.alta && socio.vencimiento === sumarDias(socio.alta, -1)) return 'Todavía no pagó'
   if (dias < -1) return `Venció hace ${-dias} días`
   if (dias === -1) return 'Venció ayer'
   if (dias === 0) return 'Vence hoy'

@@ -20,7 +20,7 @@ function AltaCliente({ alCrear, alCerrar }: Props) {
       alGuardar={async (datos, medio) => {
         const resultado = await crearSocio(datos)
         if ('error' in resultado) return resultado.error
-        const fallo = await cobrar(resultado.socio.numero, medio)
+        const fallo = await cobrar(resultado.socio.numero, medio, datos.plan)
         alCrear(resultado.socio, fallo && `Se creó a ${resultado.socio.nombre}, pero no se registró el pago. ${fallo}`)
         return null
       }}

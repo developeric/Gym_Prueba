@@ -26,12 +26,15 @@ Se usa tanto en el mostrador (rápido, con interrupciones) como en tareas de adm
 ## Capabilities and Constraints
 
 - React 19, TypeScript, Vite, Tailwind CSS 4.
-- Todavía no hay backend: los datos son de prueba y van separados de los componentes.
+- El backend es Supabase (base de datos y autenticación); el frontend está publicado en Vercel.
 - Interfaz en español.
-- Planes: Diario $10.000 (pase por el día), 3 días por semana $30.000 y 6 días $50.000 (cuota mensual).
+- Planes: Diario $10.000 (pase hasta las 23:59 del día siguiente al pago), 3 días por semana $30.000 y 6 días $50.000 (cuota mensual).
 - Horario: lunes a sábado; el sábado de 13 a 22.
-- Recepción y dueño dan de alta clientes (nombre, teléfono y plan).
-- Sin decidir: meta mensual de cobros y qué puede ver cada rol en detalle.
+- Recepción y dueño dan de alta clientes (nombre, DNI, teléfono y plan) y cobran el primer pago.
+- Solo se cobra a quien está vencido o vence en 7 días o menos; un pase vigente se puede pasar a un plan mensual.
+- Un cobro mal hecho se anula (queda registrado): recepción los del día, el dueño cualquiera; siempre el último de cada socio.
+- La meta mensual la define el dueño en Ajustes, y decide si se muestra.
+- Sin decidir: qué puede ver cada rol en detalle.
 
 ## Brand Commitments
 
@@ -39,4 +42,4 @@ No hay nombre, logo ni colores definidos; se proponen en el diseño.
 
 ## Evidence on Hand
 
-No hay datos reales del gimnasio. Todo lo que se muestre es de ejemplo y no debe presentarse como real.
+La app no trae datos de ejemplo: lo que se ve es lo cargado en Supabase. No se inventan cifras ni datos del gimnasio.

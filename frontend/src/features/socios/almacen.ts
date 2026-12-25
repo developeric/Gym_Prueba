@@ -1,6 +1,6 @@
 import { crearAlmacenRemoto, todasLasFilas } from '../../lib/almacenRemoto'
 import { supabase } from '../../lib/supabase'
-import { planes, type Plan, type Socio } from './tipos'
+import { planes, type Socio } from './tipos'
 
 interface Fila {
   numero: number
@@ -92,14 +92,6 @@ export async function actualizarSocio(socio: Socio): Promise<string | null> {
   const error = await escribir(socio)
   if (!error) await refrescarSocios()
   return error
-}
-
-/** Cambia solo el plan, sin pisar lo demás que se haya editado en otra PC. */
-export async function cambiarPlan(numero: number, plan: Plan): Promise<string | null> {
-  const { error } = await supabase.from('socios').update({ plan }).eq('numero', numero).select('numero').single()
-  if (error) return mensajeDeError(error)
-  await refrescarSocios()
-  return null
 }
 
 /** Primero las altas (entran todas o ninguna) y después los cambios, de a uno. */

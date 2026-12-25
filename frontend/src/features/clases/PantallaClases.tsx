@@ -76,7 +76,7 @@ function PantallaClases({ rol }: { rol: Rol }) {
                     <>
                       <span className="text-gris">{textoAnotados(anotados.length)}</span>
                       {rol === 'dueno' && (
-                        <button type="button" onClick={() => setAbierto({ tipo: 'editar', clase: c })} className="cursor-pointer text-sm text-gris hover:text-tinta">
+                        <button type="button" onClick={() => setAbierto({ tipo: 'editar', clase: c })} className="-my-2 min-h-11 cursor-pointer px-3 text-sm text-gris hover:text-tinta">
                           Editar
                         </button>
                       )}

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { nombresDeRol, type Rol } from '../features/navegacion/menu'
 import { enlace } from '../features/navegacion/useRuta'
+import SeccionMeta from '../features/panel/SeccionMeta'
 import SeccionRespaldo from '../features/respaldo/SeccionRespaldo'
 import { cerrarSesion } from '../features/sesion/sesion'
 import type { Usuario } from '../features/sesion/useSesion'
@@ -53,6 +54,7 @@ function BotonAjustes({ rol, usuario }: { rol: Rol; usuario: Usuario }) {
             {usuario.rol === 'dueno' && <SelectorVista rol={rol} />}
             <BotonAnimaciones />
             <BotonTema conTexto />
+            {rol === 'dueno' && <SeccionMeta />}
             {rol === 'dueno' && <SeccionRespaldo />}
             <button type="button" onClick={() => void cerrarSesion()} className={boton}>
               Cerrar sesión

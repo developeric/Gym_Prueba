@@ -58,7 +58,7 @@ function Rutina({ numero, nombre, editable }: { numero: number; nombre: string; 
                   <button
                     type="button"
                     onClick={async () => setError((await quitarEjercicio(e.id)) ?? '')}
-                    className="cursor-pointer text-sm text-gris hover:text-alerta"
+                    className="-my-2 min-h-11 cursor-pointer px-3 text-sm text-gris hover:text-alerta"
                   >
                     Quitar
                   </button>

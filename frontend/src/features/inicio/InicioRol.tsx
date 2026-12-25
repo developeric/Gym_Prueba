@@ -13,13 +13,14 @@ import { useProfesorVisto, useSocioVisto } from '../sesion/verComo'
 import { inicioDe } from './datos'
 
 function InicioRol({ rol }: { rol: Exclude<Rol, 'dueno'> }) {
+  const socio = useSocioVisto()
   const inicio = inicioDe(rol, {
     socios: useSocios(),
     pagos: usePagos(),
     ingresos: useIngresos(),
     clasesDeHoy: useClasesDeHoy(),
     profesor: useProfesorVisto(),
-    socio: useSocioVisto(),
+    socio,
   })
   const [creando, setCreando] = useState(false)
   const [aviso, setAviso] = useState('')
@@ -36,6 +37,7 @@ function InicioRol({ rol }: { rol: Exclude<Rol, 'dueno'> }) {
           </button>
         </div>
       )}
+      {rol === 'socio' && socio && <p className="text-lg font-bold wrap-break-word">Hola, {socio.nombre}</p>}
       <Indicadores datos={inicio.indicadores} />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(22rem,100%),1fr))] gap-3 sm:gap-5">
         {inicio.listas.map((l) => (

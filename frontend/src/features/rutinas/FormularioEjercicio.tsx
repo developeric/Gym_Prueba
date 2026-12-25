@@ -34,10 +34,10 @@ function FormularioEjercicio({ alAgregar, alCerrar }: Props) {
     setEnviando(false)
   }
 
-  const numero = (nombre: string, etiqueta: string, valor: number, min: number) => (
+  const numero = (nombre: string, etiqueta: string, valor: number, min: number, max: number) => (
     <label className="flex flex-col gap-1 text-sm text-gris">
       {etiqueta}
-      <input name={nombre} type="number" required min={min} step={nombre === 'peso' ? 0.5 : 1} defaultValue={valor} className={campo} />
+      <input name={nombre} type="number" required min={min} max={max} step={nombre === 'peso' ? 0.5 : 1} defaultValue={valor} className={campo} />
     </label>
   )
 
@@ -47,9 +47,9 @@ function FormularioEjercicio({ alAgregar, alCerrar }: Props) {
         <CampoEjercicio alReconocer={setGrupo} />
         <Desplegable etiqueta="Músculos" opciones={grupos.map((g) => ({ valor: g, texto: g }))} valor={grupo} alCambiar={setGrupo} />
         <div className="grid grid-cols-3 gap-3">
-          {numero('series', 'Series', 3, 1)}
-          {numero('repeticiones', 'Repeticiones', 12, 1)}
-          {numero('peso', 'Peso (kg)', 0, 0)}
+          {numero('series', 'Series', 3, 1, 100)}
+          {numero('repeticiones', 'Repeticiones', 12, 1, 1000)}
+          {numero('peso', 'Peso (kg)', 0, 0, 1000)}
         </div>
         <p role="alert" className="font-bold text-alerta empty:hidden">
           {error}

@@ -41,7 +41,7 @@ function DialogoMovimiento({ tipo, alCerrar }: { tipo: Tipo; alCerrar: () => voi
         <Desplegable etiqueta="Categoría" name="categoria" opciones={categorias[tipo].map((c) => ({ valor: c, texto: c }))} valor={categoria} alCambiar={setCategoria} />
         <label className="flex flex-col gap-1 text-sm text-gris">
           Monto
-          <input name="monto" type="number" required min={1} step={1} className={campo} />
+          <input name="monto" type="number" required min={1} max={100_000_000} step={1} className={campo} />
         </label>
         <SelectorMedio medio={medio} alCambiar={setMedio} />
         <p role="alert" className="font-bold text-alerta empty:hidden">

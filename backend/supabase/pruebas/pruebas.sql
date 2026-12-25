@@ -54,7 +54,7 @@ set prueba.usuario = '00000000-0000-0000-0000-00000000000e';
 insert into public.socios (dni, nombre, plan, vencimiento) values
   ('30000000', 'Ana Prueba', '6 días', privado.hoy() - 5),
   ('30000001', 'Beto Prueba', 'Diario', privado.hoy() - 1),
-  ('30000002', 'Carla Prueba', '3 días', privado.hoy() + 10);
+  ('30000002', 'Carla Prueba', '3 días', privado.hoy() + 5);
 select prueba.igual((select array_agg(numero order by numero) from public.socios), array[1, 2, 3], 'numera los socios');
 select prueba.rechaza('insert into public.socios (dni, nombre, plan, vencimiento) values (''30000000'', ''X'', ''Diario'', now())', 'DNI repetido');
 
@@ -73,7 +73,7 @@ select prueba.igual((select vencimiento from public.socios where numero = 1),
   (privado.hoy() + interval '1 month')::date, 'cuota vencida: un mes desde hoy');
 select public.cobrar(3, 'Tarjeta');
 select prueba.igual((select vencimiento from public.socios where numero = 3),
-  (privado.hoy() + 10 + interval '1 month')::date, 'cuota vigente: un mes desde el vencimiento');
+  (privado.hoy() + 5 + interval '1 month')::date, 'cuota vigente: un mes desde el vencimiento');
 select public.cobrar(2, 'Transferencia');
 select prueba.igual((select to_char(pase_hasta at time zone 'America/Argentina/Buenos_Aires', 'YYYY-MM-DD HH24:MI:SS') from public.socios where numero = 2),
   to_char(privado.hoy() + 1, 'YYYY-MM-DD') || ' 23:59:59', 'pase diario: hasta las 23:59 del día siguiente');
@@ -235,6 +235,46 @@ set prueba.usuario = '00000000-0000-0000-0000-000000000020';
 select prueba.igual((select count(*) from public.socios), 0::bigint, 'socio dado de baja no ve nada');
 select prueba.igual((select count(*) from public.pagos), 0::bigint, 'socio dado de baja no ve pagos');
 reset role;
+
+-- No se cobra a quien está al día, y los cobros se anulan
+set role authenticated;
+set prueba.usuario = '00000000-0000-0000-0000-00000000000e';
+insert into public.socios (numero, dni, nombre, plan, vencimiento) values (10, '30000010', 'Eva Prueba', '3 días', privado.hoy() - 3);
+select public.cobrar(10, 'Efectivo', '6 días');
+select prueba.igual((select plan from public.socios where numero = 10), '6 días', 'cobra cambiando de plan');
+select prueba.rechaza('select public.cobrar(10, ''Efectivo'')', 'al día no se cobra');
+select prueba.rechaza('select public.cobrar(10, ''Efectivo'', ''Diario'')', 'al día no se cobra con otro plan');
+select public.anular_pago((select id from public.pagos where socio_numero = 10));
+select prueba.igual((select plan || ' ' || vencimiento || ' ' || coalesce(ultimo_pago::text, '-') from public.socios where numero = 10),
+  '3 días ' || (privado.hoy() - 3) || ' -', 'anular devuelve plan, vencimiento y último pago');
+select prueba.igual((select anulado_nombre from public.pagos where socio_numero = 10), 'Recepción Prueba', 'queda quién anuló el cobro');
+select prueba.rechaza('select public.anular_pago((select id from public.pagos where socio_numero = 10))', 'un cobro no se anula dos veces');
+select public.cobrar(10, 'Efectivo', 'Diario');
+select prueba.rechaza('select public.cobrar(10, ''Efectivo'')', 'con pase vigente no se cobra otro');
+select public.cobrar(10, 'Efectivo', '6 días');
+select prueba.igual((select vencimiento from public.socios where numero = 10), (privado.hoy() + interval '1 month')::date, 'del pase vigente pasa a mensual');
+select prueba.rechaza('update public.pagos set anulado_en = now()', 'no se anulan cobros a mano');
+reset role;
+-- Las dos órdenes de una misma prueba pueden caer en el mismo instante: se separan.
+update public.pagos set hora = hora - interval '1 minute' where socio_numero = 10 and monto = 10000;
+set role authenticated;
+select prueba.rechaza('select public.anular_pago((select id from public.pagos where socio_numero = 10 and monto = 10000))', 'no se anula un cobro que no es el último');
+reset role;
+update public.pagos set fecha = fecha - 1 where socio_numero = 10;
+set role authenticated;
+select prueba.rechaza('select public.anular_pago((select id from public.pagos where socio_numero = 10 and monto = 50000 and anulado_en is null))', 'recepción no anula cobros de otro día');
+set prueba.usuario = '00000000-0000-0000-0000-00000000000f';
+select prueba.rechaza('select public.anular_pago(gen_random_uuid())', 'profesor no anula cobros');
+select prueba.igual((select count(*) from public.ajustes), 0::bigint, 'profesor no ve la meta');
+
+-- Meta mensual y clases repetidas
+set prueba.usuario = '00000000-0000-0000-0000-00000000000e';
+select prueba.rechaza('update public.ajustes set meta = 1', 'recepción no cambia la meta');
+set prueba.usuario = '00000000-0000-0000-0000-00000000000d';
+update public.ajustes set meta = 500000, mostrar_meta = true;
+select prueba.igual((select meta from public.ajustes), 500000, 'dueño cambia la meta');
+insert into public.clases (nombre, profesor, dia, hora) values ('Repetida', 'Profe', 1, '10:00');
+select prueba.rechaza('insert into public.clases (nombre, profesor, dia, hora) values (''repetida '', ''profe'', 1, ''10:00'')', 'no se repite una clase');
 
 -- Todas las tablas con Row Level Security
 reset role;

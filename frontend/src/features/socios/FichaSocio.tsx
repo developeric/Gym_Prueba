@@ -2,8 +2,9 @@ import { boton, botonRojo } from '../../components/estilos'
 import { fechaCorta } from '../../lib/fechas'
 import { pesos } from '../../lib/formato'
 import Avatar from './Avatar'
-import { estadoDe, precios, textoVencimiento } from './cuotas'
+import { estadoDe, motivoSinCobro, precios, puedeCobrar, textoVencimiento } from './cuotas'
 import HistorialPagos from './HistorialPagos'
+import type { Pago } from './pagos'
 import type { Socio } from './tipos'
 
 interface Props {
@@ -12,9 +13,14 @@ interface Props {
   alEditar: () => void
   alCambiarBaja: () => void
   alCerrar: () => void
+  /** El dueño anula cualquier cobro; recepción, solo los de hoy. */
+  esDueno: boolean
+  alAnular: (pago: Pago) => void
 }
 
-function FichaSocio({ socio, alPagar, alEditar, alCambiarBaja, alCerrar }: Props) {
+function FichaSocio({ socio, alPagar, alEditar, alCambiarBaja, alCerrar, esDueno, alAnular }: Props) {
+  // Con un pase vigente se puede abrir igual, para pasarlo a un plan mensual.
+  const cobrable = socio.plan === 'Diario' || puedeCobrar(socio)
   const datos = [
     ['Número', String(socio.numero).padStart(4, '0')],
     ['DNI', socio.dni || 'Sin DNI'],
@@ -39,7 +45,7 @@ function FichaSocio({ socio, alPagar, alEditar, alCambiarBaja, alCerrar }: Props
           </svg>
         </button>
       </div>
-      <h2 className="mt-4 text-3xl font-extrabold">{socio.nombre}</h2>
+      <h2 className="mt-4 text-2xl font-extrabold wrap-break-word sm:text-3xl">{socio.nombre}</h2>
       <p className={!socio.baja && estadoDe(socio) === 'Vencida' ? 'font-bold text-alerta' : 'text-gris'}>
         {socio.baja ? `Dado de baja el ${fechaCorta(socio.baja)}` : textoVencimiento(socio)}
       </p>
@@ -58,7 +64,7 @@ function FichaSocio({ socio, alPagar, alEditar, alCambiarBaja, alCerrar }: Props
           </button>
         ) : (
           <>
-            <button type="button" onClick={alPagar} className={botonRojo}>
+            <button type="button" onClick={alPagar} disabled={!cobrable} className={botonRojo}>
               Registrar pago
             </button>
             <button type="button" onClick={alEditar} className={boton}>
@@ -70,9 +76,10 @@ function FichaSocio({ socio, alPagar, alEditar, alCambiarBaja, alCerrar }: Props
           </>
         )}
       </div>
+      {!socio.baja && !cobrable && <p className="mt-3 text-sm text-gris">{motivoSinCobro(socio)}</p>}
       <h3 className="mt-7 text-lg font-bold">Historial de pagos</h3>
       <div className="max-h-64 overflow-y-auto">
-        <HistorialPagos numero={socio.numero} />
+        <HistorialPagos numero={socio.numero} esDueno={esDueno} alAnular={alAnular} />
       </div>
     </article>
   )

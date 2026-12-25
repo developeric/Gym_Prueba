@@ -32,7 +32,7 @@ clientes: no subirlo al repositorio.
 | `Reglas.md` | Cómo trabajar (preguntar antes, mostrar opciones, orden de etapas) |
 | `PRODUCT.md` / `DESIGN.md` | Decisiones del producto y del diseño |
 | `frontend/` | La app |
-| `backend/` | Supabase (todavía vacío) |
+| `backend/` | Supabase: migraciones SQL y pruebas |
 | `frontend/src/features/<modulo>/` | Socios, asistencia, clases, rutinas, caja, reportes, panel, inicio |
 | `frontend/src/components/`, `frontend/src/lib/` | Lo compartido |
 | `.claude/` | Skill `impeccable` (diseño y vistas previas) |

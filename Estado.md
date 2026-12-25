@@ -32,6 +32,12 @@ El código está en https://github.com/developeric/Gym_Prueba. Para retomarlo en
 - [x] "Mi cuota" y "Mi rutina" del socio
 - [x] Ajustes del dueño: descargar todo en Excel
 - [x] Horario del sábado (13 a 22) y enlaces de WhatsApp e Instagram
+- [x] Correcciones de la prueba del 2026-12-25 (probadas en local, sin publicar):
+  - Anular cobros (recepción los del día, el dueño cualquiera) y no cobrar a quien está al día
+  - Meta mensual editable y ocultable desde Ajustes
+  - Búsqueda por número "0003", teléfono validado, clases sin repetir, topes en montos y pesos
+  - Menú de contacto que se cierra solo, autoservicio que no se cierra con Esc, ajustes de celular
+  - Los datos se vuelven a pedir cada minuto
 
 ### Responsive
 - [x] Barra inferior en celular y tablet; en celular, estilo "Dato destacado"
@@ -62,7 +68,12 @@ El código está en https://github.com/developeric/Gym_Prueba. Para retomarlo en
    - [x] Del autoservicio se sale sin contraseña (decidido el 2026-12-23)
    - [ ] Función para crear cuentas (personal y socios) y restablecer contraseñas
 3. [x] Datos de ejemplo quitados: la base real empieza vacía
-4. [ ] Deploy en Vercel
+4. [x] Deploy en Vercel: https://my-gym-prueba.vercel.app (2026-12-25); cada push a `main` se publica solo
+   - [x] Probada como dueño en la dirección publicada (2026-12-25), con las otras vistas desde "Ver como"; sus errores ya están corregidos en local
+   - [ ] Aplicar `..._anular_cobros_meta_y_validaciones.sql` en Supabase y después publicar (commit y push)
+   - [ ] Probar el ingreso real con cuentas de recepción y profesor
+   - [ ] Borrar de la base los datos de prueba (nombres con "PRUEBA" y el cierre de caja del 2026-12-25)
+   - [ ] Antes de usarla en el gimnasio: el plan gratuito de Vercel no permite uso comercial
 5. [ ] PWA instalable
 
 Antes de un deploy o de cambios en la base real hay que pedir confirmación. Las claves van en `frontend/.env.local`.
@@ -81,8 +92,8 @@ En Vercel, el directorio raíz del proyecto es `frontend`.
 ## Falta (no bloquea lo anterior)
 
 ### Datos reales
-- [ ] Meta mensual (hoy $2.400.000 de ejemplo)
-- [ ] Enlace de la ubicación
+- [ ] Cargar la meta mensual desde Ajustes
+- [ ] Enlace de la ubicación (el botón está oculto hasta tenerlo)
 - [ ] Horario de clases y profesores
 
 ### Más adelante

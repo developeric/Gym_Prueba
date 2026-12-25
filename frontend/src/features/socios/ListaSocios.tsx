@@ -29,7 +29,7 @@ function ListaSocios({ socios, elegido, alElegir }: Props) {
   // Al escribir se busca entre todos, sin importar el filtro. Los inactivos van al final.
   const visibles = socios
     .filter((s) => {
-      if (buscado) return sinAcentos(`${s.numero} ${s.dni} ${s.nombre} ${s.telefono}`).includes(buscado)
+      if (buscado) return sinAcentos(`${s.numero} ${String(s.numero).padStart(4, '0')} ${s.dni} ${s.nombre} ${s.telefono}`).includes(buscado)
       if (filtro === 'Todos') return true
       return filtro === 'Inactivos' ? Boolean(s.baja) : !s.baja && estadoDe(s) === filtro
     })
@@ -98,7 +98,7 @@ function ListaSocios({ socios, elegido, alElegir }: Props) {
             role="group"
             aria-label="Filtrar por cuota"
             data-abierto={desplegado}
-            className="menu-plegable absolute right-0 z-20 mt-2 flex w-48 flex-col gap-1 rounded-xl border border-linea bg-superficie p-2 shadow-lg [&>button:hover]:bg-resalte [&>button:hover]:text-sobre-resalte"
+            className="menu-plegable absolute right-0 z-20 mt-2 flex w-48 flex-col gap-1 rounded-xl border border-linea bg-superficie p-2 shadow-lg [&>button:not([aria-pressed=true]):hover]:bg-linea [&>button:not([aria-pressed=true]):hover]:text-tinta"
           >
             {opciones}
           </div>
@@ -109,14 +109,14 @@ function ListaSocios({ socios, elegido, alElegir }: Props) {
       </div>
 
       {/* En grande: dos columnas que se leen de arriba hacia abajo. */}
-      <ul className={`entrada-filas grid gap-3 ${compacta ? '' : 'grid-cols-2 max-sm:gap-2 lg:grid-flow-col lg:grid-rows-5'}`}>
+      <ul className={`entrada-filas grid gap-3 ${compacta ? 'grid-cols-1' : 'grid-cols-2 max-sm:gap-2 lg:grid-flow-col lg:grid-rows-5'}`}>
         {enPagina.map((s) => (
           <FilaSocio key={s.numero} socio={s} compacta={compacta} elegido={s.numero === elegido} alElegir={() => alElegir(s.numero)} />
         ))}
       </ul>
 
       <p className="text-center text-sm text-gris">
-        {visibles.length === 0 ? 'Ningún socio coincide con la búsqueda.' : `${desde + 1} a ${desde + enPagina.length} de ${visibles.length} socios`}
+        {visibles.length === 0 ? 'Ningún socio coincide con la búsqueda.' : `${desde + 1} a ${desde + enPagina.length} de ${visibles.length} ${visibles.length === 1 ? 'socio' : 'socios'}`}
       </p>
       <Paginacion pagina={actual} total={paginas} alCambiar={(n) => conTransicion(() => setPagina(n))} />
     </section>

@@ -36,11 +36,11 @@ function DialogoCierre({ efectivoDelDia, cambioInicial, alCerrar }: Props) {
       <form onSubmit={enviar} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1 text-sm text-gris">
           Cambio con el que empezó el día
-          <input type="number" required min={0} step={1} value={cambio} onChange={(e) => setCambio(e.target.value)} className={campo} />
+          <input type="number" required min={0} max={100_000_000} step={1} value={cambio} onChange={(e) => setCambio(e.target.value)} className={campo} />
         </label>
         <label className="flex flex-col gap-1 text-sm text-gris">
           Efectivo contado ahora
-          <input type="number" required min={0} step={1} value={contado} onChange={(e) => setContado(e.target.value)} className={campo} />
+          <input type="number" required min={0} max={100_000_000} step={1} value={contado} onChange={(e) => setContado(e.target.value)} className={campo} />
         </label>
         <p aria-live="polite">
           Debería haber <strong>{pesos(esperado)}</strong>.{contado !== '' && <strong> {textoDiferencia(Number(contado) - esperado)}.</strong>}

@@ -1,10 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
-// Falta el enlace de la ubicación.
-const medios: { nombre: string; trazo: string; enlace?: string }[] = [
+// Falta el enlace de la ubicación: se agrega acá cuando esté.
+const medios = [
   { nombre: 'WhatsApp', enlace: 'https://wa.me/5493704875477', trazo: 'M4 20l1.3-4A8 8 0 1 1 8 18.7zM9 9c0 3 3 6 6 6l1-1.5-2-1-1 1c-1-.4-2.1-1.5-2.5-2.5l1-1-1-2z' },
   { nombre: 'Instagram', enlace: 'https://www.instagram.com/eeriction/', trazo: 'M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM16.8 7.2h.01' },
-  { nombre: 'Ubicación', trazo: 'M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21zM12 7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z' },
 ]
 
 function Trazo({ d }: { d: string }) {
@@ -17,13 +16,30 @@ function Trazo({ d }: { d: string }) {
 
 function BotonContacto() {
   const [abierto, setAbierto] = useState(false)
+  const caja = useRef<HTMLDivElement>(null)
+
+  // Se cierra al tocar fuera, con Esc o al cambiar de pantalla.
+  useEffect(() => {
+    if (!abierto) return
+    const cerrar = () => setAbierto(false)
+    const alTocar = (e: PointerEvent) => {
+      if (e.target instanceof Node && !caja.current?.contains(e.target)) cerrar()
+    }
+    const alTeclear = (e: KeyboardEvent) => e.key === 'Escape' && cerrar()
+    document.addEventListener('pointerdown', alTocar)
+    document.addEventListener('keydown', alTeclear)
+    window.addEventListener('hashchange', cerrar)
+    return () => {
+      document.removeEventListener('pointerdown', alTocar)
+      document.removeEventListener('keydown', alTeclear)
+      window.removeEventListener('hashchange', cerrar)
+    }
+  }, [abierto])
 
   return (
     <div
+      ref={caja}
       className="fixed right-4 bottom-24 z-10 lg:right-8 lg:bottom-7 flex flex-col items-end gap-3"
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') setAbierto(false)
-      }}
     >
       {abierto && (
         <ul id="contacto" className="entrada-filas flex flex-col items-end gap-2">
@@ -36,18 +52,16 @@ function BotonContacto() {
                 {m.nombre}
               </>
             )
-            const clase = 'flex items-center gap-3 rounded-full border border-linea bg-superficie px-5 py-3 font-bold shadow-lg'
             return (
               <li key={m.nombre}>
-                {m.enlace ? (
-                  <a href={m.enlace} target="_blank" rel="noreferrer" className={`${clase} hover:border-gris`}>
-                    {contenido}
-                  </a>
-                ) : (
-                  <button type="button" aria-disabled="true" title="Todavía sin enlace" className={`${clase} cursor-default`}>
-                    {contenido}
-                  </button>
-                )}
+                <a
+                  href={m.enlace}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-3 rounded-full border border-linea bg-superficie px-5 py-3 font-bold shadow-lg hover:border-gris"
+                >
+                  {contenido}
+                </a>
               </li>
             )
           })}

@@ -6,7 +6,8 @@ import Panel from '../../components/Panel'
 import { conTransicion } from '../../lib/animaciones'
 import { fechaCorta, hoy } from '../../lib/fechas'
 import { pesos } from '../../lib/formato'
-import { neto, useCierres, useTodasLasLineas, type Linea } from './almacen'
+import { anularPago } from '../socios/pagos'
+import { anularMovimiento, neto, useCierres, useTodasLasLineas, type Linea } from './almacen'
 import { medios, type Tipo } from './datos'
 import DialogoAnular from './DialogoAnular'
 import DialogoCierre from './DialogoCierre'
@@ -83,8 +84,8 @@ function PantallaCaja() {
                     {l.anulado && ` · Anulado por ${l.anulado.nombre} a las ${horaCorta.format(l.anulado.momento)}`}
                   </span>
                 </span>
-                {l.manual && !l.anulado && (
-                  <button type="button" onClick={() => setAbierto({ tipo: 'anular', linea: l })} className="cursor-pointer text-sm text-gris hover:text-alerta">
+                {l.anulable && !l.anulado && (
+                  <button type="button" onClick={() => setAbierto({ tipo: 'anular', linea: l })} className="-my-2 min-h-11 cursor-pointer px-3 text-sm text-gris hover:text-alerta">
                     Anular
                   </button>
                 )}
@@ -126,7 +127,15 @@ function PantallaCaja() {
           alCerrar={cerrar}
         />
       )}
-      {abierto?.tipo === 'anular' && <DialogoAnular linea={abierto.linea} alCerrar={cerrar} />}
+      {abierto?.tipo === 'anular' && (
+        <DialogoAnular
+          concepto={abierto.linea.concepto}
+          monto={abierto.linea.monto}
+          aclaracion={abierto.linea.manual ? undefined : 'El vencimiento y el plan del socio vuelven a como estaban antes.'}
+          alAnular={() => (abierto.linea.manual ? anularMovimiento : anularPago)(abierto.linea.id)}
+          alCerrar={cerrar}
+        />
+      )}
     </div>
   )
 }
